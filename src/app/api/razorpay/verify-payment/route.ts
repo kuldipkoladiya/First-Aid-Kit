@@ -11,6 +11,7 @@ import {
   type OrderEmailData,
 } from "@/lib/email-utils";
 import { getShippingLabelPdfBuffer } from "@/lib/shipping-label";
+import { getReceiptPdfBuffer } from "@/lib/receipt";
 
 export async function POST(req: Request) {
   try {
@@ -131,22 +132,25 @@ export async function POST(req: Request) {
       payment: "Online / UPI (Razorpay Verified)",
     };
 
-    // Build print-ready A6 Flipkart-style shipping label PDF for the Admin email attachment
+    // Build print-ready A6 Flipkart-style shipping label PDF for Admin & PDF Invoice Bill for Customer
     let labelAttachment: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+    let invoiceAttachment: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+    const customerPayload = {
+      name: orderData.name,
+      mobile: orderData.mobile,
+      email: orderData.email,
+      address: orderData.address,
+      city: orderData.city,
+      state: orderData.state,
+      pincode: orderData.pincode,
+    };
+
     try {
       const labelPdfBuffer = getShippingLabelPdfBuffer({
         orderId,
         paymentId,
         paymentStatus: "PREPAID",
-        customer: {
-          name: orderData.name,
-          mobile: orderData.mobile,
-          email: orderData.email,
-          address: orderData.address,
-          city: orderData.city,
-          state: orderData.state,
-          pincode: orderData.pincode,
-        },
+        customer: customerPayload,
         pricing,
       });
       labelAttachment = [
@@ -158,6 +162,25 @@ export async function POST(req: Request) {
       ];
     } catch (labelErr) {
       console.warn("[Shipping Label PDF Error]", labelErr);
+    }
+
+    try {
+      const invoicePdfBuffer = getReceiptPdfBuffer({
+        orderId,
+        paymentMethod: orderData.payment,
+        paymentId,
+        customer: customerPayload,
+        pricing,
+      });
+      invoiceAttachment = [
+        {
+          filename: `GENMED_FirstAidKit_${orderId}.pdf`,
+          content: invoicePdfBuffer,
+          contentType: "application/pdf",
+        },
+      ];
+    } catch (invoiceErr) {
+      console.warn("[Customer Invoice PDF Error]", invoiceErr);
     }
 
     const [adminResult, customerResult] = await Promise.allSettled([
@@ -173,8 +196,9 @@ export async function POST(req: Request) {
         ? sendMailSafe({
             from: `"${PRODUCT.name}" <${getSmtpUser()}>`,
             to: orderData.email,
-            subject: `✅ Order Confirmed (${orderData.orderId}) — ${PRODUCT.name}`,
+            subject: `✅ Order Confirmed & Invoice (${orderData.orderId}) — ${PRODUCT.name}`,
             html: getCustomerOrderHtml(orderData),
+            attachments: invoiceAttachment,
           })
         : Promise.resolve({ sent: false, skipped: true }),
     ]);

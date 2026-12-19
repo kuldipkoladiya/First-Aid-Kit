@@ -11,16 +11,18 @@ export interface CustomerForm {
   pincode: string;
 }
 
-export function generateAndDownloadReceipt(params: {
+export interface ReceiptParams {
   orderId: string;
   paymentMethod: string;
   paymentId?: string;
   customer: CustomerForm;
   pricing: PriceBreakdown;
-}) {
+}
+
+export function buildReceiptDoc(params: ReceiptParams): jsPDF {
   const { orderId, paymentMethod, paymentId, customer, pricing } = params;
   const doc = new jsPDF();
-  const date = new Date().toLocaleString("en-IN");
+  const date = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
   const genmedGreen: [number, number, number] = [11, 143, 46];
   const genmedRed: [number, number, number] = [214, 31, 38];
@@ -189,5 +191,17 @@ export function generateAndDownloadReceipt(params: {
     align: "center",
   });
 
-  doc.save(`GENMED_FirstAidKit_${orderId}.pdf`);
+  return doc;
+}
+
+/** Browser helper: directly downloads the PDF invoice */
+export function generateAndDownloadReceipt(params: ReceiptParams) {
+  const doc = buildReceiptDoc(params);
+  doc.save(`GENMED_FirstAidKit_${params.orderId}.pdf`);
+}
+
+/** Server helper: returns a Node Buffer to attach directly to Customer order emails */
+export function getReceiptPdfBuffer(params: ReceiptParams): Buffer {
+  const doc = buildReceiptDoc(params);
+  return Buffer.from(doc.output("arraybuffer"));
 }

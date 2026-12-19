@@ -302,7 +302,10 @@ export function getAdminOrderHtml(order: OrderEmailData): string {
         </td>
       </tr>
     </table>
-    <p style="margin:14px 0 0;font-size:11px;color:#94a3b8;text-align:center;">Received on ${escapeHtml(formatNowIst())} IST</p>
+    <p style="margin:14px 0 0;font-size:11px;color:#64748b;text-align:center;">
+      <strong>Courier Label Attached:</strong> Print the attached A6 PDF (<span style="font-family:monospace;">GENMED_ShippingLabel_${escapeHtml(order.orderId)}.pdf</span>) and stick directly on parcel.
+    </p>
+    <p style="margin:6px 0 0;font-size:11px;color:#94a3b8;text-align:center;">Received on ${escapeHtml(formatNowIst())} IST</p>
   `;
 
   return emailShell({
@@ -317,6 +320,9 @@ export function getAdminOrderHtml(order: OrderEmailData): string {
 }
 
 export function getCustomerOrderHtml(order: OrderEmailData): string {
+  const supportWaHref = `https://wa.me/${PRODUCT.whatsappNumber}?text=${encodeURIComponent(
+    `Hi GENMED Support, checking update for my Order ${order.orderId}`
+  )}`;
   const discountRow =
     order.discountAmount && order.discountAmount > 0
       ? infoRow(
@@ -327,11 +333,30 @@ export function getCustomerOrderHtml(order: OrderEmailData): string {
 
   const bodyHtml = `
     <p style="margin:0 0 8px;font-size:15px;color:#112233;">Hi <strong>${escapeHtml(order.name)}</strong>,</p>
-    <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569;">
-      Thank you for your order! We have received your payment and our dispatch team at <strong>${escapeHtml(PRODUCT.businessName)}</strong> is preparing your <strong>${escapeHtml(PRODUCT.name)}</strong>.
+    <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#475569;">
+      We have received your order and payment! Our dispatch team at <strong>${escapeHtml(PRODUCT.businessName)}</strong> is packing your <strong>${escapeHtml(PRODUCT.name)}</strong> with care.
     </p>
 
-    <div style="margin:0 0 20px;padding:18px 20px;background:#eaf7ee;border:1px solid #bbf7d0;border-radius:12px;">
+    <!-- 3-Step Order Status Bar -->
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:18px;background:#f4f9fb;border:1px solid #d7e6ec;border-radius:12px;">
+      <tr>
+        <td style="padding:12px 8px;text-align:center;width:33%;border-right:1px solid #d7e6ec;">
+          <div style="font-size:11px;font-weight:800;color:#0b8f2e;">✓ Order Received</div>
+          <div style="font-size:10px;color:#64748b;margin-top:2px;">Payment Verified</div>
+        </td>
+        <td style="padding:12px 8px;text-align:center;width:34%;border-right:1px solid #d7e6ec;">
+          <div style="font-size:11px;font-weight:800;color:#112233;">2. Dispatching</div>
+          <div style="font-size:10px;color:#64748b;margin-top:2px;">Within 24 Hours</div>
+        </td>
+        <td style="padding:12px 8px;text-align:center;width:33%;">
+          <div style="font-size:11px;font-weight:800;color:#112233;">3. Delivery</div>
+          <div style="font-size:10px;color:#64748b;margin-top:2px;">3–5 Business Days</div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Order Summary Card -->
+    <div style="margin:0 0 18px;padding:18px 20px;background:#eaf7ee;border:1px solid #bbf7d0;border-radius:12px;">
       <p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#0b8f2e;">Order Summary</p>
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
         ${infoRow("Order ID", `<span style="font-family:monospace;color:#0b8f2e;">${escapeHtml(order.orderId)}</span>`)}
@@ -348,26 +373,35 @@ export function getCustomerOrderHtml(order: OrderEmailData): string {
       </table>
     </div>
 
+    <!-- Attached Invoice Note -->
+    <div style="margin:0 0 18px;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:12.5px;color:#92400e;">
+      <strong>PDF Invoice Attached:</strong> Your official bill (<span style="font-family:monospace;">GENMED_FirstAidKit_${escapeHtml(order.orderId)}.pdf</span>) is attached to this email for your records.
+    </div>
+
+    <!-- Delivery Address -->
     <div style="margin:0 0 18px;padding:14px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
       <p style="margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#64748b;">Delivery Address</p>
       <p style="margin:0;font-size:13px;line-height:1.5;color:#112233;font-weight:500;">${escapeHtml(order.address)}, ${escapeHtml(order.city)}, ${escapeHtml(order.state)} - ${escapeHtml(order.pincode)}</p>
+      <p style="margin:6px 0 0;font-size:12px;color:#475569;"><strong>Mobile:</strong> +91 ${escapeHtml(order.mobile)}</p>
     </div>
 
-    <div style="text-align:center;padding:14px;background:#112233;border-radius:10px;color:#ffffff;">
+    <!-- Expected Delivery + WhatsApp Support CTA -->
+    <div style="text-align:center;padding:16px;background:#112233;border-radius:12px;color:#ffffff;">
       <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Expected Delivery</div>
-      <div style="font-size:16px;font-weight:800;color:#4ade80;margin-top:2px;">${escapeHtml(PRODUCT.deliveryTimeline)}</div>
+      <div style="font-size:16px;font-weight:800;color:#4ade80;margin:3px 0 12px;">${escapeHtml(PRODUCT.deliveryTimeline)}</div>
+      <a href="${supportWaHref}" target="_blank" style="display:inline-block;padding:9px 18px;background:#0b8f2e;color:#ffffff;text-decoration:none;border-radius:8px;font-size:12.5px;font-weight:700;">Track or Chat on WhatsApp</a>
     </div>
 
     ${socialLinksBlock()}
   `;
 
   return emailShell({
-    preheader: `Order Confirmed (${order.orderId}) — ${order.qty} × ${PRODUCT.name}`,
+    preheader: `Order Received (${order.orderId}) — ${order.qty} × ${PRODUCT.name} (Invoice Attached)`,
     headerBg: "linear-gradient(135deg,#0b8f2e,#086320)",
     accentColor: "#d61f26",
-    badgeText: "Order Confirmed ✓",
-    title: "Thank You for Your Order!",
-    subtitle: `Order ID: ${order.orderId} • ${order.qty} Kit(s)`,
+    badgeText: "Order Received ✓",
+    title: "Your Order Is Confirmed!",
+    subtitle: `Order ID: ${order.orderId} • ${order.qty} Kit(s) • ₹${order.total}`,
     bodyHtml,
   });
 }

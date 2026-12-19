@@ -9,6 +9,7 @@ import {
   sendMailSafe,
 } from "@/lib/email-utils";
 import { getShippingLabelPdfBuffer } from "@/lib/shipping-label";
+import { getReceiptPdfBuffer } from "@/lib/receipt";
 
 export async function POST(req: Request) {
   try {
@@ -60,20 +61,23 @@ export async function POST(req: Request) {
 
         const pricing = calculatePrice(orderData.qty, "upi");
         let labelAttachment: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+        let invoiceAttachment: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+        const customerPayload = {
+          name: orderData.name,
+          mobile: orderData.mobile,
+          email: orderData.email,
+          address: orderData.address,
+          city: orderData.city,
+          state: orderData.state,
+          pincode: orderData.pincode,
+        };
+
         try {
           const buf = getShippingLabelPdfBuffer({
             orderId: orderData.orderId,
             paymentId: orderData.paymentId,
             paymentStatus: "PREPAID",
-            customer: {
-              name: orderData.name,
-              mobile: orderData.mobile,
-              email: orderData.email,
-              address: orderData.address,
-              city: orderData.city,
-              state: orderData.state,
-              pincode: orderData.pincode,
-            },
+            customer: customerPayload,
             pricing,
           });
           labelAttachment = [
@@ -85,6 +89,25 @@ export async function POST(req: Request) {
           ];
         } catch (labelErr) {
           console.warn("[Webhook Label PDF Error]", labelErr);
+        }
+
+        try {
+          const invBuf = getReceiptPdfBuffer({
+            orderId: orderData.orderId,
+            paymentMethod: orderData.payment,
+            paymentId: orderData.paymentId,
+            customer: customerPayload,
+            pricing,
+          });
+          invoiceAttachment = [
+            {
+              filename: `GENMED_FirstAidKit_${orderData.orderId}.pdf`,
+              content: invBuf,
+              contentType: "application/pdf",
+            },
+          ];
+        } catch (invErr) {
+          console.warn("[Webhook Invoice PDF Error]", invErr);
         }
 
         await Promise.allSettled([
@@ -99,8 +122,9 @@ export async function POST(req: Request) {
           sendMailSafe({
             from: `"${PRODUCT.name}" <${getSmtpUser()}>`,
             to: orderData.email,
-            subject: `✅ Order Confirmed (${orderData.orderId}) — ${PRODUCT.name}`,
+            subject: `✅ Order Confirmed & Invoice (${orderData.orderId}) — ${PRODUCT.name}`,
             html: getCustomerOrderHtml(orderData),
+            attachments: invoiceAttachment,
           }),
         ]);
 

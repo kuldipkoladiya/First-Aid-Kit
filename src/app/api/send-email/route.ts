@@ -8,6 +8,7 @@ import {
   sendMailSafe,
   type OrderEmailData,
 } from "@/lib/email-utils";
+import { getReceiptPdfBuffer } from "@/lib/receipt";
 
 export async function POST(req: Request) {
   try {
@@ -68,11 +69,40 @@ export async function POST(req: Request) {
     };
 
     if (orderData.email) {
+      let invoiceAttachment: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+      try {
+        const invBuf = getReceiptPdfBuffer({
+          orderId,
+          paymentMethod: orderData.payment,
+          paymentId: orderData.paymentId,
+          customer: {
+            name: orderData.name,
+            mobile: orderData.mobile,
+            email: orderData.email,
+            address: orderData.address,
+            city: orderData.city,
+            state: orderData.state,
+            pincode: orderData.pincode,
+          },
+          pricing,
+        });
+        invoiceAttachment = [
+          {
+            filename: `GENMED_FirstAidKit_${orderId}.pdf`,
+            content: invBuf,
+            contentType: "application/pdf",
+          },
+        ];
+      } catch (invErr) {
+        console.warn("[Send-Email Invoice PDF Error]", invErr);
+      }
+
       customerRes = await sendMailSafe({
         from: `"${PRODUCT.name}" <${getSmtpUser()}>`,
         to: orderData.email,
-        subject: `✅ Order Confirmed (${orderData.orderId}) — ${PRODUCT.name}`,
+        subject: `✅ Order Confirmed & Invoice (${orderData.orderId}) — ${PRODUCT.name}`,
         html: getCustomerOrderHtml(orderData),
+        attachments: invoiceAttachment,
       });
     }
 
