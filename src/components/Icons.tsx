@@ -13,92 +13,28 @@ export const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-/**
- * Exact vector recreation of the GENMED® Shoppes Pvt. Ltd. logo
- * from the uploaded First-Aid Kit cover (green cross + white ring + red ECG pulse + bold red GENMED®).
- */
-export const GenMedMark = ({ className = "w-10 h-9" }: { className?: string }) => (
-  <svg
-    viewBox="0 0 64 56"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-    aria-hidden="true"
-  >
-    {/* Emerald Green Medical Cross */}
-    <rect x="20" y="2" width="24" height="52" rx="5" fill="#0B8F2E" />
-    <rect x="4" y="16" width="56" height="24" rx="5" fill="#0B8F2E" />
-    {/* Crisp White Inner Circle */}
-    <circle cx="32" cy="28" r="15.5" fill="#FFFFFF" stroke="#087023" strokeWidth="1.5" />
-    {/* Red ECG Heartbeat Pulse Line */}
-    <path
-      d="M19.5 28.5H24.2L26.8 20.5L30.5 36L34.4 19.5L37.4 31.8L39.6 28.5H44.5"
-      stroke="#D61F26"
-      strokeWidth="2.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 export const BrandLogo = ({
   dark = false,
-  showTagline = false,
   className = "",
 }: {
   dark?: boolean;
   showTagline?: boolean;
   className?: string;
 }) => (
-  <div className={`inline-flex items-center gap-2 ${className}`}>
-    <div
-      className={`shrink-0 rounded-lg flex items-center justify-center ${
-        dark ? "bg-white p-1 shadow-sm" : ""
-      }`}
-    >
-      <GenMedMark className={dark ? "w-9 h-8" : "w-10 h-9 sm:w-11 sm:h-10"} />
-    </div>
-    <div className="leading-none">
-      <div className="flex items-start">
-        <span
-          className={`font-display text-[20px] sm:text-[22px] font-black tracking-[-0.03em] leading-none ${
-            dark ? "text-white" : "text-[#D61F26]"
-          }`}
-        >
-          GENMED
-        </span>
-        <span
-          className={`text-[9px] font-bold ml-0.5 leading-none mt-0.5 ${
-            dark ? "text-[#4ADE80]" : "text-[#0B8F2E]"
-          }`}
-        >
-          ®
-        </span>
-      </div>
-      <span
-        className={`block text-[8.5px] sm:text-[9px] font-extrabold uppercase tracking-[0.06em] mt-0.5 ${
-          dark ? "text-slate-200" : "text-[#112233]"
-        }`}
-      >
-        Shoppes Pvt. Ltd.
-      </span>
-      {showTagline ? (
-        <span
-          className={`block text-[10px] font-bold mt-0.5 ${
-            dark ? "text-[#86EFAC]" : "text-[#0B8F2E]"
-          }`}
-        >
-          महंगाई से आज़ादी
-        </span>
-      ) : (
-        <span
-          className={`block text-[8px] font-semibold tracking-wider uppercase mt-0.5 ${
-            dark ? "text-[#86EFAC]" : "text-[#0B8F2E]"
-          }`}
-        >
-          ISO 9001:2015 Certified
-        </span>
-      )}
-    </div>
+  <div
+    className={`inline-flex items-center shrink-0 ${
+      dark ? "bg-white rounded-xl px-3 py-2 shadow-sm" : ""
+    } ${className}`}
+  >
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img
+      src="/images/genmed-logo.png"
+      alt="GENMED® Shoppes Pvt. Ltd. — ISO 9001:2015 Certified Company"
+      className={
+        dark
+          ? "h-12 sm:h-14 w-auto object-contain"
+          : "h-11 sm:h-12 w-auto object-contain"
+      }
+    />
   </div>
 );
