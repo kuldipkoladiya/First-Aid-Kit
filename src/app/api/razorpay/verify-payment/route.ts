@@ -1,0 +1,112 @@
+import { NextResponse } from "next/server";
+import crypto from "crypto";
+import { calculatePrice, PRODUCT } from "@/lib/product";
+import {
+  getAdminOrderHtml,
+  getCustomerOrderHtml,
+  sendMailSafe,
+  type OrderEmailData,
+} from "@/lib/email-utils";
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      formData,
+      qty,
+    } = body;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return NextResponse.json(
+        { success: false, error: "Missing Razorpay payment verification parameters." },
+        { status: 400 }
+      );
+    }
+
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret) {
+      return NextResponse.json(
+        { success: false, error: "RAZORPAY_KEY_SECRET is not configured." },
+        { status: 500 }
+      );
+    }
+
+    // Strict HMAC-SHA256 signature verification
+    const expectedSignature = crypto
+      .createHmac("sha256", keySecret)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest("hex");
+
+    const expectedBuf = Buffer.from(expectedSignature, "utf8");
+    const receivedBuf = Buffer.from(String(razorpay_signature), "utf8");
+
+    const isValid =
+      expectedBuf.length === receivedBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, receivedBuf);
+
+    if (!isValid) {
+      return NextResponse.json(
+        { success: false, error: "Invalid payment signature. Verification failed." },
+        { status: 400 }
+      );
+    }
+
+    const pricing = calculatePrice(Number(qty || 1), "upi");
+
+    const orderData: OrderEmailData = {
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      name: formData?.name || "Customer",
+      mobile: formData?.mobile || "",
+      email: formData?.email || "",
+      address: formData?.address || "",
+      city: formData?.city || "",
+      state: formData?.state || "",
+      pincode: formData?.pincode || "",
+      qty: pricing.qty,
+      unitPrice: pricing.unitPrice,
+      subtotal: pricing.subtotal,
+      discountPercent: pricing.discountPercent,
+      discountAmount: pricing.discountAmount,
+      total: pricing.grandTotal,
+      payment: "Online / UPI (Razorpay Verified)",
+    };
+
+    const [adminResult, customerResult] = await Promise.allSettled([
+      sendMailSafe({
+        from: `"${PRODUCT.name} Orders" <${process.env.SMTP_USER}>`,
+        to: process.env.ADMIN_EMAIL,
+        replyTo: orderData.email || undefined,
+        subject: `🚨 PAID ORDER: ${orderData.name} — ${orderData.qty} Kit(s) (₹${orderData.total})`,
+        html: getAdminOrderHtml(orderData),
+      }),
+      orderData.email
+        ? sendMailSafe({
+            from: `"${PRODUCT.name}" <${process.env.SMTP_USER}>`,
+            to: orderData.email,
+            subject: `✅ Order Confirmed (${orderData.orderId}) — ${PRODUCT.name}`,
+            html: getCustomerOrderHtml(orderData),
+          })
+        : Promise.resolve({ sent: false, skipped: true }),
+    ]);
+
+    return NextResponse.json({
+      success: true,
+      verified: true,
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      pricing,
+      email: {
+        admin: adminResult.status === "fulfilled" ? adminResult.value : { sent: false },
+        customer: customerResult.status === "fulfilled" ? customerResult.value : { sent: false },
+      },
+    });
+  } catch (error) {
+    console.error("[Razorpay Verify Error]", error);
+    const message = error instanceof Error ? error.message : "Payment verification failed";
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  }
+}

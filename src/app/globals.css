@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-genmed-green: #0b8f2e;
+  --color-genmed-green-dark: #087023;
+  --color-genmed-green-soft: #eaf7ee;
+  --color-genmed-red: #d61f26;
+  --color-genmed-red-dark: #b0161c;
+  --color-genmed-red-soft: #fdecec;
+  --color-ink: #112233;
+  --color-sky-ice: #eef6f9;
+  --color-surface: #f4f9fb;
+  --font-sans: var(--font-inter), "Inter", Arial, sans-serif;
+  --font-display: var(--font-jakarta), "Plus Jakarta Sans", Arial, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", monospace;
+}
+
+:root {
+  --background: #f4f9fb;
+  --foreground: #112233;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), "Inter", Arial, sans-serif;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", Arial, sans-serif;
+}
+
+.genmed-hero-bg {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(11, 143, 46, 0.08), transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(214, 31, 38, 0.05), transparent 40%),
+    linear-gradient(180deg, #e7f4f8 0%, #f7fbfd 60%, #ffffff 100%);
+}
+
+.clinical-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 143, 46, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 143, 46, 0.045) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.btn-genmed-cta {
+  box-shadow: 0 10px 26px -6px rgba(11, 143, 46, 0.45);
+}
+
+.btn-genmed-cta:hover {
+  box-shadow: 0 14px 32px -6px rgba(8, 112, 35, 0.52);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #eaf2f5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #0b8f2e;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #087023;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
