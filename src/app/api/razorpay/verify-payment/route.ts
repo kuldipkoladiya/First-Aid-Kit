@@ -22,14 +22,18 @@ export async function POST(req: Request) {
       qty,
     } = body;
 
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    const orderId = String(razorpay_order_id || "").trim();
+    const paymentId = String(razorpay_payment_id || "").trim();
+    const signature = String(razorpay_signature || "").trim();
+
+    if (!orderId || !paymentId || !signature) {
       return NextResponse.json(
         { success: false, error: "Missing Razorpay payment verification parameters." },
         { status: 400 }
       );
     }
 
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
     if (!keySecret) {
       return NextResponse.json(
         { success: false, error: "RAZORPAY_KEY_SECRET is not configured." },
@@ -40,17 +44,23 @@ export async function POST(req: Request) {
     // Strict HMAC-SHA256 signature verification
     const expectedSignature = crypto
       .createHmac("sha256", keySecret)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .update(`${orderId}|${paymentId}`)
       .digest("hex");
 
     const expectedBuf = Buffer.from(expectedSignature, "utf8");
-    const receivedBuf = Buffer.from(String(razorpay_signature), "utf8");
+    const receivedBuf = Buffer.from(signature, "utf8");
 
     const isValid =
       expectedBuf.length === receivedBuf.length &&
       crypto.timingSafeEqual(expectedBuf, receivedBuf);
 
     if (!isValid) {
+      console.error("[Razorpay Verify Signature Mismatch]", {
+        orderId,
+        paymentId,
+        expectedLen: expectedBuf.length,
+        receivedLen: receivedBuf.length,
+      });
       return NextResponse.json(
         { success: false, error: "Invalid payment signature. Verification failed." },
         { status: 400 }
@@ -60,8 +70,8 @@ export async function POST(req: Request) {
     const pricing = calculatePrice(Number(qty || 1), "upi");
 
     const orderData: OrderEmailData = {
-      orderId: razorpay_order_id,
-      paymentId: razorpay_payment_id,
+      orderId,
+      paymentId,
       name: formData?.name || "Customer",
       mobile: formData?.mobile || "",
       email: formData?.email || "",
@@ -82,8 +92,8 @@ export async function POST(req: Request) {
     let labelAttachment: Array<{ filename: string; content: Buffer; contentType: string }> = [];
     try {
       const labelPdfBuffer = getShippingLabelPdfBuffer({
-        orderId: razorpay_order_id,
-        paymentId: razorpay_payment_id,
+        orderId,
+        paymentId,
         paymentStatus: "PREPAID",
         customer: {
           name: orderData.name,
@@ -98,7 +108,7 @@ export async function POST(req: Request) {
       });
       labelAttachment = [
         {
-          filename: `GENMED_ShippingLabel_${razorpay_order_id}.pdf`,
+          filename: `GENMED_ShippingLabel_${orderId}.pdf`,
           content: labelPdfBuffer,
           contentType: "application/pdf",
         },
@@ -126,15 +136,22 @@ export async function POST(req: Request) {
         : Promise.resolve({ sent: false, skipped: true }),
     ]);
 
+    if (adminResult.status === "rejected") {
+      console.error("[Admin Order Email Failed]", adminResult.reason);
+    }
+    if (customerResult.status === "rejected") {
+      console.error("[Customer Order Email Failed]", customerResult.reason);
+    }
+
     return NextResponse.json({
       success: true,
       verified: true,
-      orderId: razorpay_order_id,
-      paymentId: razorpay_payment_id,
+      orderId,
+      paymentId,
       pricing,
       email: {
-        admin: adminResult.status === "fulfilled" ? adminResult.value : { sent: false },
-        customer: customerResult.status === "fulfilled" ? customerResult.value : { sent: false },
+        admin: adminResult.status === "fulfilled" ? adminResult.value : { sent: false, error: String(adminResult.reason) },
+        customer: customerResult.status === "fulfilled" ? customerResult.value : { sent: false, error: String(customerResult.reason) },
       },
     });
   } catch (error) {

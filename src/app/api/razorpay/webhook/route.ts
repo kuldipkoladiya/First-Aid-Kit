@@ -13,7 +13,7 @@ import { getShippingLabelPdfBuffer } from "@/lib/shipping-label";
 export async function POST(req: Request) {
   try {
     const rawBody = await req.text();
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || "").trim();
 
     if (webhookSecret) {
       const signature = req.headers.get("x-razorpay-signature") || "";
