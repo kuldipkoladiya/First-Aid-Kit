@@ -16,12 +16,19 @@ export async function POST(req: Request) {
       );
     }
 
-    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keyId = (
+      process.env.RAZORPAY_KEY_ID ||
+      process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+      ""
+    ).trim();
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
 
     if (!keyId || !keySecret) {
       return NextResponse.json(
-        { error: "Razorpay credentials are not configured in .env.local." },
+        {
+          error:
+            "Razorpay keys are missing on server. Add RAZORPAY_KEY_ID, NEXT_PUBLIC_RAZORPAY_KEY_ID, and RAZORPAY_KEY_SECRET in Vercel Environment Variables and Redeploy.",
+        },
         { status: 500 }
       );
     }
@@ -63,12 +70,21 @@ export async function POST(req: Request) {
       id: order.id,
       amount: order.amount,
       currency: order.currency,
+      keyId,
       receipt,
       pricing,
     });
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("[Razorpay Create Order Error]", error);
-    const message = error instanceof Error ? error.message : "Failed to create payment order";
+    const errObj = error as {
+      message?: string;
+      statusCode?: number;
+      error?: { description?: string; reason?: string };
+    };
+    const message =
+      errObj?.error?.description ||
+      errObj?.message ||
+      "Failed to create payment order";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
