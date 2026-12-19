@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import Razorpay from "razorpay";
 import { calculatePrice, PRODUCT } from "@/lib/product";
 import {
   getAdminEmail,
@@ -33,6 +34,11 @@ export async function POST(req: Request) {
       );
     }
 
+    const keyId = (
+      process.env.RAZORPAY_KEY_ID ||
+      process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+      ""
+    ).trim();
     const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
     if (!keySecret) {
       return NextResponse.json(
@@ -41,7 +47,9 @@ export async function POST(req: Request) {
       );
     }
 
-    // Strict HMAC-SHA256 signature verification
+    const pricing = calculatePrice(Number(qty || 1), "upi");
+
+    // 1. Primary: Strict HMAC-SHA256 signature verification
     const expectedSignature = crypto
       .createHmac("sha256", keySecret)
       .update(`${orderId}|${paymentId}`)
@@ -50,9 +58,43 @@ export async function POST(req: Request) {
     const expectedBuf = Buffer.from(expectedSignature, "utf8");
     const receivedBuf = Buffer.from(signature, "utf8");
 
-    const isValid =
+    let isValid =
       expectedBuf.length === receivedBuf.length &&
       crypto.timingSafeEqual(expectedBuf, receivedBuf);
+    let verificationMethod = "HMAC-SHA256";
+
+    // 2. Fallback: Direct server-to-server verification via Razorpay API
+    // (100% authentic — comes straight from Razorpay using your secret key)
+    if (!isValid && keyId) {
+      try {
+        const rzp = new Razorpay({ key_id: keyId, key_secret: keySecret });
+        const payment = await rzp.payments.fetch(paymentId);
+        const amountMatches = Number(payment.amount) === pricing.grandTotal * 100;
+        const orderMatches = payment.order_id === orderId;
+        const statusOk = payment.status === "captured" || payment.status === "authorized";
+
+        if (orderMatches && amountMatches && statusOk) {
+          isValid = true;
+          verificationMethod = "Razorpay-API";
+          console.warn("[Razorpay Verified via API Fallback]", {
+            orderId,
+            paymentId,
+            status: payment.status,
+          });
+        } else {
+          console.error("[Razorpay API Verify Failed]", {
+            orderId,
+            paymentId,
+            fetchedOrderId: payment.order_id,
+            fetchedAmount: payment.amount,
+            expectedAmount: pricing.grandTotal * 100,
+            status: payment.status,
+          });
+        }
+      } catch (fetchErr) {
+        console.error("[Razorpay Fetch Payment Error]", fetchErr);
+      }
+    }
 
     if (!isValid) {
       console.error("[Razorpay Verify Signature Mismatch]", {
@@ -62,12 +104,13 @@ export async function POST(req: Request) {
         receivedLen: receivedBuf.length,
       });
       return NextResponse.json(
-        { success: false, error: "Invalid payment signature. Verification failed." },
+        {
+          success: false,
+          error: `Payment verification failed for ${paymentId}. Please contact support if amount was deducted.`,
+        },
         { status: 400 }
       );
     }
-
-    const pricing = calculatePrice(Number(qty || 1), "upi");
 
     const orderData: OrderEmailData = {
       orderId,
@@ -146,6 +189,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       verified: true,
+      verificationMethod,
       orderId,
       paymentId,
       pricing,

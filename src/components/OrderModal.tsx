@@ -236,7 +236,11 @@ export default function OrderModal({
               whatsappAutoOpened: Boolean(openedTab),
               customer: { ...form },
               emailStatus: verifyData?.email?.customer?.sent
-                ? "Invoice emailed to you & our dispatch desk"
+                ? "Invoice emailed to you & A6 Shipping Label sent to dispatch desk"
+                : verifyData?.email?.admin?.sent
+                ? "Order & A6 Shipping Label emailed to dispatch desk"
+                : verifyData?.email?.admin?.error
+                ? `Verified! (Email issue: ${verifyData.email.admin.error})`
                 : "Payment verified & WhatsApp order summary ready",
             });
           } catch (verifyErr) {
