@@ -612,11 +612,11 @@ export default function HomePage() {
                       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                         {[
                           { n: 1, label: "1 Kit", badge: `₹${PRODUCT.unitPriceOnline}`, tag: "" },
-                          { n: 2, label: "Buy 2", badge: "-2%", tag: "" },
-                          { n: 3, label: "Buy 3", badge: "-4%", tag: "POPULAR" },
-                          { n: 5, label: "Buy 5", badge: "-5%", tag: "" },
-                          { n: 10, label: "Buy 10", badge: "-7%", tag: "" },
-                          { n: 20, label: "Buy 20", badge: "-10%", tag: "BEST" },
+                          { n: 2, label: "Buy 2", badge: "2% OFF", tag: "" },
+                          { n: 3, label: "Buy 3", badge: "4% OFF", tag: "POPULAR" },
+                          { n: 5, label: "Buy 5", badge: "5% OFF", tag: "" },
+                          { n: 10, label: "Buy 10", badge: "7% OFF", tag: "" },
+                          { n: 20, label: "Buy 20", badge: "10% OFF", tag: "BEST" },
                         ].map((item) => {
                           const active = qty === item.n;
                           return (
