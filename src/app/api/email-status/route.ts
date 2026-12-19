@@ -5,12 +5,14 @@ import {
   getSmtpPass,
   getSmtpUser,
   isSmtpConfigured,
+  maskEmail,
 } from "@/lib/email-utils";
 
 export async function GET() {
   const host = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
   const port = parseInt((process.env.SMTP_PORT || "465").trim(), 10);
-  const hasUser = Boolean(getSmtpUser());
+  const smtpUser = getSmtpUser();
+  const hasUser = Boolean(smtpUser);
   const hasPass = Boolean(getSmtpPass());
   const adminEmail = getAdminEmail();
 
@@ -21,6 +23,8 @@ export async function GET() {
       port,
       hasUser,
       hasPass,
+      smtpUserMasked: maskEmail(smtpUser),
+      adminEmailMasked: maskEmail(adminEmail),
       hasAdminEmail: Boolean(adminEmail),
       smtpVerify: "skipped (missing SMTP_USER/SMTP_USERNAME or SMTP_PASS/SMTP_PASSWORD in Vercel)",
     });
@@ -35,6 +39,8 @@ export async function GET() {
       port,
       hasUser,
       hasPass,
+      smtpUserMasked: maskEmail(smtpUser),
+      adminEmailMasked: maskEmail(adminEmail),
       hasAdminEmail: Boolean(adminEmail),
       smtpVerify: "ok",
     });

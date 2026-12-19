@@ -74,13 +74,20 @@ export function getSmtpPass(): string {
 }
 
 export function getAdminEmail(): string {
-  // Always prioritize explicit ADMIN_EMAIL, then real SMTP_USERNAME inbox (never placeholder support@firstaidkit.in)
-  return (
-    process.env.ADMIN_EMAIL?.trim() ||
-    getSmtpUser() ||
-    process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() ||
-    ""
-  );
+  const explicitAdmin = (process.env.ADMIN_EMAIL || "").trim();
+  // Ignore placeholder addresses if accidentally left in env
+  const safeExplicit =
+    explicitAdmin && !explicitAdmin.endsWith("@firstaidkit.in") && !explicitAdmin.endsWith("@example.com")
+      ? explicitAdmin
+      : "";
+  return safeExplicit || getSmtpUser() || (process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "").trim();
+}
+
+export function maskEmail(email: string): string {
+  const [local, domain] = email.split("@");
+  if (!local || !domain) return "";
+  const shown = local.slice(0, Math.min(3, local.length));
+  return `${shown}***@${domain}`;
 }
 
 export function isSmtpConfigured(): boolean {
