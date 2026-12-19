@@ -85,6 +85,7 @@ export default function OrderModal({
     mobile: "",
     email: "",
     address: "",
+    address2: "",
     city: "",
     state: "",
     pincode: "",
@@ -127,6 +128,14 @@ export default function OrderModal({
       return;
     }
 
+    const combinedAddress = [form.address.trim(), (form.address2 || "").trim()]
+      .filter(Boolean)
+      .join(", ");
+    const customerPayload: CustomerForm = {
+      ...form,
+      address: combinedAddress,
+    };
+
     setProcessing(true);
     setStageLabel("Preparing Razorpay Checkout...");
 
@@ -134,7 +143,7 @@ export default function OrderModal({
       const res = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ qty: pricing.qty, customer: form }),
+        body: JSON.stringify({ qty: pricing.qty, customer: customerPayload }),
       });
 
       const order = await res.json();
@@ -167,7 +176,7 @@ export default function OrderModal({
           product: PRODUCT.name,
           sku: PRODUCT.sku,
           qty: String(pricing.qty),
-          address: `${form.address}, ${form.city}, ${form.state} - ${form.pincode}`,
+          address: `${combinedAddress}, ${form.city}, ${form.state} - ${form.pincode}`,
         },
         theme: { color: "#0B8F2E" },
         handler: async (response: {
@@ -184,7 +193,7 @@ export default function OrderModal({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 ...response,
-                formData: form,
+                formData: customerPayload,
                 qty: pricing.qty,
               }),
             });
@@ -202,7 +211,7 @@ export default function OrderModal({
               paymentId: response.razorpay_payment_id,
               name: form.name,
               mobile: form.mobile,
-              address: form.address,
+              address: combinedAddress,
               city: form.city,
               state: form.state,
               pincode: form.pincode,
@@ -212,7 +221,7 @@ export default function OrderModal({
             const whatsappMessage = buildWhatsAppOrderMessage({
               orderId: finalOrderId,
               paymentId: response.razorpay_payment_id,
-              ...form,
+              ...customerPayload,
               qty: pricing.qty,
               paymentLabel,
               pricing,
@@ -228,7 +237,7 @@ export default function OrderModal({
                 orderId: finalOrderId,
                 paymentId: response.razorpay_payment_id,
                 paymentMethod: paymentLabel,
-                customer: form,
+                customer: customerPayload,
                 pricing,
               });
             } catch (pdfErr) {
@@ -248,7 +257,7 @@ export default function OrderModal({
               whatsappUrl,
               whatsappMessage,
               whatsappAutoOpened: Boolean(openedTab),
-              customer: { ...form },
+              customer: { ...customerPayload },
               emailStatus: verifyData?.email?.customer?.sent
                 ? "Invoice emailed to you & A6 Shipping Label sent to dispatch desk"
                 : verifyData?.email?.admin?.sent
@@ -531,16 +540,32 @@ export default function OrderModal({
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                    Street Address / Flat / Landmark *
+                    Address Line 1 (House / Flat No., Building, Street) *
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                     <input
                       type="text"
                       required
-                      placeholder="House / Flat No., Society, Street, Landmark"
+                      placeholder="House / Flat No., Building, Street"
                       value={form.address}
                       onChange={(e) => setForm({ ...form, address: e.target.value })}
+                      className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-base sm:text-sm text-[#0B2545] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E7C86]/30 focus:border-[#0E7C86]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Address Line 2 (Area, Locality, Landmark — Optional)
+                  </label>
+                  <div className="relative">
+                    <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <input
+                      type="text"
+                      placeholder="Society, Area, Sector, Near Landmark"
+                      value={form.address2 || ""}
+                      onChange={(e) => setForm({ ...form, address2: e.target.value })}
                       className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-base sm:text-sm text-[#0B2545] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E7C86]/30 focus:border-[#0E7C86]"
                     />
                   </div>
