@@ -7,6 +7,13 @@ function formatIndianPhone(raw?: string): string {
   return "+91 84693 87000";
 }
 
+function normalizeSupportEmail(raw?: string): string {
+  const v = String(raw || "").trim();
+  if (!v || v.endsWith("@firstaidkit.in") || v === "support@genmed.in") {
+    return "onlinegenmed@gmail.com";
+  }
+  return v;
+}
 function normalizeWhatsApp(raw?: string): string {
   const digits = String(raw || "").replace(/\D/g, "");
   if (digits.length === 10) return `91${digits}`;
@@ -37,7 +44,7 @@ export const PRODUCT = {
   maxRegularQty: 20,
   bulkThreshold: 10,
   businessName: "GENMED Shoppes Pvt. Ltd.",
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@genmed.in",
+  supportEmail: normalizeSupportEmail(process.env.NEXT_PUBLIC_SUPPORT_EMAIL),
   supportPhone: formatIndianPhone(process.env.NEXT_PUBLIC_SUPPORT_PHONE),
   whatsappNumber: normalizeWhatsApp(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER),
   deliveryTimeline: "3–5 business days across India",
