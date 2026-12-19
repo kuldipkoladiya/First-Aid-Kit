@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import {
   calculatePrice,
+  buildShippingLabelUrl,
   buildWhatsAppOrderMessage,
   generateOrderId,
   PRODUCT,
@@ -195,6 +196,18 @@ export default function OrderModal({
 
             const paymentLabel = "PAID — Razorpay Verified";
             const finalOrderId = response.razorpay_order_id || generateOrderId("CG");
+            const labelUrl = buildShippingLabelUrl({
+              origin: typeof window !== "undefined" ? window.location.origin : undefined,
+              orderId: finalOrderId,
+              paymentId: response.razorpay_payment_id,
+              name: form.name,
+              mobile: form.mobile,
+              address: form.address,
+              city: form.city,
+              state: form.state,
+              pincode: form.pincode,
+              qty: pricing.qty,
+            });
 
             const whatsappMessage = buildWhatsAppOrderMessage({
               orderId: finalOrderId,
@@ -203,6 +216,7 @@ export default function OrderModal({
               qty: pricing.qty,
               paymentLabel,
               pricing,
+              labelUrl,
             });
             const whatsappUrl = `https://wa.me/${PRODUCT.whatsappNumber}?text=${encodeURIComponent(
               whatsappMessage

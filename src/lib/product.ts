@@ -159,6 +159,33 @@ export function generateOrderId(prefix = "GM"): string {
   return `${prefix}-${now}${rand}`;
 }
 
+export function buildShippingLabelUrl(params: {
+  origin?: string;
+  orderId: string;
+  paymentId?: string;
+  name: string;
+  mobile: string;
+  address: string;
+  city: string;
+  state: string;
+  pincode: string;
+  qty: number;
+}): string {
+  const base = params.origin || "https://firstaidkit.genmed.in";
+  const qs = new URLSearchParams({
+    orderId: params.orderId,
+    name: params.name,
+    mobile: params.mobile,
+    address: params.address,
+    city: params.city,
+    state: params.state,
+    pincode: params.pincode,
+    qty: String(params.qty),
+  });
+  if (params.paymentId) qs.set("paymentId", params.paymentId);
+  return `${base}/api/shipping-label?${qs.toString()}`;
+}
+
 export function buildWhatsAppOrderMessage(params: {
   orderId: string;
   paymentId?: string;
@@ -172,6 +199,7 @@ export function buildWhatsAppOrderMessage(params: {
   qty: number;
   paymentLabel: string;
   pricing: PriceBreakdown;
+  labelUrl?: string;
 }): string {
   const {
     orderId,
@@ -186,6 +214,7 @@ export function buildWhatsAppOrderMessage(params: {
     qty,
     paymentLabel,
     pricing,
+    labelUrl,
   } = params;
 
   const discountLine =
@@ -194,6 +223,7 @@ export function buildWhatsAppOrderMessage(params: {
       : "";
 
   const paymentIdLine = paymentId ? `\n*Payment ID:* ${paymentId}` : "";
+  const labelLinkLine = labelUrl ? `\n🏷️ *Print A6 Label PDF:* ${labelUrl}` : "";
 
   return [
     `✅ *NEW PAID ORDER — GENMED® FIRST-AID KIT*`,
@@ -208,12 +238,11 @@ export function buildWhatsAppOrderMessage(params: {
     `*Shipping:* ${pricing.deliveryCharge === 0 ? "FREE" : `₹${pricing.deliveryCharge}`}`,
     `*Total Paid:* ₹${pricing.grandTotal}`,
     `━━━━━━━━━━━━━━━━━━━━`,
-    `*Customer Details*`,
-    `Name: ${name}`,
-    `Mobile: ${mobile}`,
-    `Email: ${email}`,
-    `Address: ${address}`,
-    `Location: ${city}, ${state} - ${pincode}`,
+    `📦 *SHIPPING LABEL (PREPAID)*`,
+    `*SHIP TO:* ${name.toUpperCase()}`,
+    `*ADDRESS:* ${address}, ${city}, ${state} - ${pincode}`,
+    `*PINCODE:* ${pincode} | *MOB:* +91 ${mobile}`,
+    `*EMAIL:* ${email} | *HSN:* ${PRODUCT.hsn}${labelLinkLine}`,
     `━━━━━━━━━━━━━━━━━━━━`,
     `GENMED Shoppes Pvt. Ltd. (${PRODUCT.website})`,
     `Please confirm dispatch & share tracking details.`,
