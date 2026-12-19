@@ -32,7 +32,6 @@ import {
   AlertCircle,
   MessageSquare,
   XCircle,
-  Zap,
   Globe,
   BadgeCheck,
   Sparkles,
@@ -47,6 +46,8 @@ import {
   type KitCategory,
 } from "@/lib/product";
 import { BrandLogo, FacebookIcon, GoogleIcon, InstagramIcon, WhatsAppIcon } from "@/components/Icons";
+import FlyingKitesBg from "@/components/FlyingKitesBg";
+import PurchaseNotificationToast from "@/components/PurchaseNotificationToast";
 import OrderModal, { type OrderSuccessDetails } from "@/components/OrderModal";
 import BulkOrderSection from "@/components/BulkOrderSection";
 
@@ -113,7 +114,7 @@ const LOOSE_DRAWBACKS = [
     desc: "Often lacks pain-relief gel or proper chlorhexidine antiseptic liquid.",
   },
   {
-    title: "Flimsy Zip Pouch Crushes Tubes",
+    title: "Flimsy Packing Crushes Tubes",
     desc: "Leaks inside bags, hides expiry dates & mixes cotton with dust.",
   },
   {
@@ -164,27 +165,48 @@ const RATING_BREAKDOWN = [
   { stars: 3, pct: 2 },
 ];
 
+const TOP_BAR_MESSAGES = [
+  "🪁 Uttarayan Special: Keep a GENMED® 10-in-1 First-Aid Kit on Every Terrace — Just ₹249",
+  "🩹 Sharp Manja Cuts? Stay Ready with Antiseptic Solution, Povidone-Iodine & 10 Bandage Strips",
+  "🏠 One Compact Kit for Home, Car, Travel & Rooftop Safety — Order Now & Celebrate Worry-Free",
+];
+
 const REVIEWS = [
   {
-    name: "Rajesh Shah",
-    role: "Family Buyer",
-    city: "Ahmedabad",
+    name: "Rajesh Patel",
+    city: "Ahmedabad, Gujarat",
     rating: 5,
-    text: "Loved that it comes with all essential items—30g pain relief gel, 100ml antiseptic solution, 15g povidone-iodine ointment, and 10 bandage strips inside a strong transparent box. Worth every rupee!",
+    text: "Bought 2 kits ahead of Uttarayan—one for our terrace and one for the car. Neat transparent box, 30g pain relief gel, 100ml antiseptic solution, and scissors are all nicely packed.",
   },
   {
-    name: "Dr. Sneha Deshmukh",
-    role: "Clinic Owner",
-    city: "Surat",
+    name: "Priya Shah",
+    city: "Surat, Gujarat",
     rating: 5,
-    text: "Genuine GenMed quality at honest pricing (महंगाई से आज़ादी). Ordered 25 kits via bulk email inquiry for our clinic & staff vehicles with GST billing.",
+    text: "Really useful during kite flying season when small manja cuts happen on fingers. We cleaned with the antiseptic liquid and put the bandage strip right away without rushing to a medical store.",
   },
   {
-    name: "Vikram Patel",
-    role: "Fleet Supervisor",
-    city: "Vadodara",
+    name: "Dr. Nirav Desai",
+    city: "Vadodara, Gujarat",
     rating: 5,
-    text: "Ordering was super smooth—paid directly on Razorpay UPI and the complete verified order details arrived on WhatsApp with the PDF invoice automatically.",
+    text: "Practical selection of 10 essential items with zero unnecessary filler. The snap-lock clear case makes it easy to check stock and keep in clinics, cars, or family homes.",
+  },
+  {
+    name: "Komal Mehta",
+    city: "Rajkot, Gujarat",
+    rating: 5,
+    text: "Ordered 20 kits at the 10% discount directly on Razorpay and got the complete verified order summary on WhatsApp plus PDF invoice immediately. Delivery reached Rajkot in 3 days.",
+  },
+  {
+    name: "Hitesh Gohil",
+    city: "Bhavnagar, Gujarat",
+    rating: 5,
+    text: "For ₹249 this kit is genuinely great value. Kept one inside every vehicle in our business—cotton wool, roll bandage, adhesive tape, and ointment are all properly sealed.",
+  },
+  {
+    name: "Anjali Joshi",
+    city: "Gandhinagar, Gujarat",
+    rating: 5,
+    text: "We bought the Buy 5 pack for our society common terrace before Makar Sankranti. Everyone appreciated having pain relief gel and antiseptic care handy during the celebration.",
   },
 ];
 
@@ -324,29 +346,20 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-[#F4F9FB] text-[#112233] overflow-x-clip">
-      {/* Top GENMED Brand Offer Ribbon */}
-      <div className="bg-[#0B8F2E] text-white text-[10.5px] sm:text-xs font-semibold py-2 px-3 sm:px-4">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1">
-          <div className="flex items-center justify-center gap-x-2.5 sm:gap-x-3.5 text-center">
-            <span className="inline-flex items-center gap-1 font-extrabold">
-              <Zap className="w-3 h-3 text-[#FEF08A] shrink-0" />
-              {PRODUCT.hindiTagline}
+      {/* Top Smooth Horizontal Auto-Scroll Green Announcement Bar */}
+      <div className="bg-[#0B8F2E] text-white text-[11px] sm:text-xs font-bold py-2 overflow-hidden">
+        <div className="marquee-track flex items-center">
+          {[...TOP_BAR_MESSAGES, ...TOP_BAR_MESSAGES].map((msg, i) => (
+            <span
+              key={i}
+              className="inline-flex items-center whitespace-nowrap shrink-0 px-6 sm:px-8"
+            >
+              <span>{msg}</span>
+              <span className="ml-6 sm:ml-8 text-[#FEF08A]/80" aria-hidden="true">
+                ✦
+              </span>
             </span>
-            <span className="text-white/40">|</span>
-            <span>{discountPct}% OFF + FREE Pan-India Delivery</span>
-            <span className="text-white/40 hidden md:inline">|</span>
-            <span className="hidden md:inline-flex items-center gap-1 text-[#DCFCE7]">
-              <BadgeCheck className="w-3.5 h-3.5" />
-              {PRODUCT.certification}
-            </span>
-          </div>
-          <button
-            onClick={jumpToBulk}
-            className="hidden sm:inline-flex items-center gap-1 text-[#FEF08A] hover:text-white font-bold transition-colors cursor-pointer"
-          >
-            <span>Bulk / GST Orders (10+)</span>
-            <ArrowRight className="w-3 h-3" />
-          </button>
+          ))}
         </div>
       </div>
 
@@ -397,7 +410,8 @@ export default function HomePage() {
       <main id="top" className="flex-1">
         {/* === HERO: Flagship Direct-Ad GENMED® First-Aid Kit Showcase === */}
         <section className="relative genmed-hero-bg clinical-grid border-b border-[#D7E6EC] overflow-hidden">
-          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14">
+          <FlyingKitesBg />
+          <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14">
             <div className="grid lg:grid-cols-12 gap-7 sm:gap-9 lg:gap-12 items-start">
               {/* LEFT: Clean Spotlight Gallery (sticky on desktop) */}
               <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-3.5 min-w-0">
@@ -985,7 +999,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* === Why Choose GENMED® Over Loose Pouches (Versus Showcase) === */}
+        {/* === Why Choose GENMED® Over Loose Items (Versus Showcase) === */}
         <section
           id="compare"
           className="py-14 sm:py-20 bg-gradient-to-b from-[#EEF6F9] via-[#F4F9FB] to-white border-b border-[#D7E6EC] relative overflow-hidden"
@@ -999,7 +1013,7 @@ export default function HomePage() {
                 Honest Side-by-Side Comparison
               </span>
               <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#112233] mt-2.5 font-display leading-tight">
-                Why Choose <span className="text-[#0B8F2E]">GENMED®</span> Over Loose Pouches
+                Why Choose <span className="text-[#0B8F2E]">GENMED®</span> Over Loose Items
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-2">
                 Stop spending extra buying scattered items from different counters. One certified
@@ -1086,7 +1100,7 @@ export default function HomePage() {
                 </span>
               </div>
 
-              {/* MUTED CARD: ORDINARY LOOSE POUCH */}
+              {/* MUTED CARD: ORDINARY LOOSE ITEMS */}
               <div className="bg-slate-50/90 rounded-3xl border border-slate-200 overflow-hidden flex flex-col">
                 {/* Muted Header */}
                 <div className="bg-slate-200/80 text-slate-700 px-5 sm:px-6 py-4 flex items-center justify-between gap-3 border-b border-slate-200">
@@ -1099,7 +1113,7 @@ export default function HomePage() {
                         Not Recommended
                       </span>
                       <h3 className="text-base sm:text-lg font-extrabold font-display text-slate-700 truncate mt-0.5">
-                        Ordinary Loose Pouch
+                        Ordinary Loose Items
                       </h3>
                     </div>
                   </div>
@@ -1173,7 +1187,7 @@ export default function HomePage() {
                 Ready for Everyday Injuries &amp; Pain Relief
               </h2>
             </div>
-            <div className="grid md:grid-cols-3 gap-4 sm:gap-5">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {QUICK_CARE_PROTOCOL.map((p) => (
                 <div
                   key={p.step}
@@ -1453,7 +1467,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-4 sm:gap-5">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {REVIEWS.map((r) => (
                 <div
                   key={r.name}
@@ -1476,9 +1490,7 @@ export default function HomePage() {
                   </div>
                   <div className="pt-3 border-t border-slate-100">
                     <p className="text-xs font-extrabold text-[#112233]">{r.name}</p>
-                    <p className="text-[11px] text-slate-500">
-                      {r.role} • {r.city}
-                    </p>
+                    <p className="text-[11px] text-slate-500">{r.city}</p>
                   </div>
                 </div>
               ))}
@@ -1724,6 +1736,9 @@ export default function HomePage() {
           </p>
         </div>
       </footer>
+
+      {/* Live Gujarat Purchase Notification Toast (every 10s, 50 unique entries) */}
+      <PurchaseNotificationToast />
 
       {/* Floating Support Button */}
       <button

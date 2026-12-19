@@ -71,6 +71,26 @@ h4,
   box-shadow: 0 14px 32px -6px rgba(8, 112, 35, 0.52);
 }
 
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
