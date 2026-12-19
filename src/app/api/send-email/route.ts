@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { calculatePrice, generateOrderId, PRODUCT, type PaymentMethod } from "@/lib/product";
 import {
+  getAdminEmail,
   getAdminOrderHtml,
   getCustomerOrderHtml,
+  getSmtpUser,
   sendMailSafe,
   type OrderEmailData,
 } from "@/lib/email-utils";
@@ -53,8 +55,8 @@ export async function POST(req: Request) {
     }
 
     const adminRes = await sendMailSafe({
-      from: `"${PRODUCT.name} Orders" <${process.env.SMTP_USER}>`,
-      to: process.env.ADMIN_EMAIL,
+      from: `"${PRODUCT.name} Orders" <${getSmtpUser()}>`,
+      to: getAdminEmail(),
       replyTo: orderData.email || undefined,
       subject: `${orderData.isResend ? "[RESEND] " : ""}🚨 NEW ORDER [${orderData.payment}]: ${orderData.name} — ${orderData.qty} Kit(s)`,
       html: getAdminOrderHtml(orderData),
@@ -67,7 +69,7 @@ export async function POST(req: Request) {
 
     if (orderData.email) {
       customerRes = await sendMailSafe({
-        from: `"${PRODUCT.name}" <${process.env.SMTP_USER}>`,
+        from: `"${PRODUCT.name}" <${getSmtpUser()}>`,
         to: orderData.email,
         subject: `✅ Order Confirmed (${orderData.orderId}) — ${PRODUCT.name}`,
         html: getCustomerOrderHtml(orderData),

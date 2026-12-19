@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { calculatePrice, PRODUCT } from "@/lib/product";
 import {
+  getAdminEmail,
   getAdminOrderHtml,
   getCustomerOrderHtml,
+  getSmtpUser,
   sendMailSafe,
   type OrderEmailData,
 } from "@/lib/email-utils";
+import { getShippingLabelPdfBuffer } from "@/lib/shipping-label";
 
 export async function POST(req: Request) {
   try {
@@ -75,17 +78,47 @@ export async function POST(req: Request) {
       payment: "Online / UPI (Razorpay Verified)",
     };
 
+    // Build print-ready A6 Flipkart-style shipping label PDF for the Admin email attachment
+    let labelAttachment: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+    try {
+      const labelPdfBuffer = getShippingLabelPdfBuffer({
+        orderId: razorpay_order_id,
+        paymentId: razorpay_payment_id,
+        paymentStatus: "PREPAID",
+        customer: {
+          name: orderData.name,
+          mobile: orderData.mobile,
+          email: orderData.email,
+          address: orderData.address,
+          city: orderData.city,
+          state: orderData.state,
+          pincode: orderData.pincode,
+        },
+        pricing,
+      });
+      labelAttachment = [
+        {
+          filename: `GENMED_ShippingLabel_${razorpay_order_id}.pdf`,
+          content: labelPdfBuffer,
+          contentType: "application/pdf",
+        },
+      ];
+    } catch (labelErr) {
+      console.warn("[Shipping Label PDF Error]", labelErr);
+    }
+
     const [adminResult, customerResult] = await Promise.allSettled([
       sendMailSafe({
-        from: `"${PRODUCT.name} Orders" <${process.env.SMTP_USER}>`,
-        to: process.env.ADMIN_EMAIL,
+        from: `"${PRODUCT.name} Orders" <${getSmtpUser()}>`,
+        to: getAdminEmail(),
         replyTo: orderData.email || undefined,
         subject: `🚨 PAID ORDER: ${orderData.name} — ${orderData.qty} Kit(s) (₹${orderData.total})`,
         html: getAdminOrderHtml(orderData),
+        attachments: labelAttachment,
       }),
       orderData.email
         ? sendMailSafe({
-            from: `"${PRODUCT.name}" <${process.env.SMTP_USER}>`,
+            from: `"${PRODUCT.name}" <${getSmtpUser()}>`,
             to: orderData.email,
             subject: `✅ Order Confirmed (${orderData.orderId}) — ${PRODUCT.name}`,
             html: getCustomerOrderHtml(orderData),

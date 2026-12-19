@@ -46,6 +46,7 @@ import {
   type KitCategory,
 } from "@/lib/product";
 import { BrandLogo, FacebookIcon, GoogleIcon, InstagramIcon, WhatsAppIcon } from "@/components/Icons";
+import { generateAndDownloadShippingLabel } from "@/lib/shipping-label";
 import FlyingKitesBg from "@/components/FlyingKitesBg";
 import PurchaseNotificationToast from "@/components/PurchaseNotificationToast";
 import OrderModal, { type OrderSuccessDetails } from "@/components/OrderModal";
@@ -53,24 +54,19 @@ import BulkOrderSection from "@/components/BulkOrderSection";
 
 const GALLERY_IMAGES = [
   {
-    src: "/images/genmed-open.jpg",
-    alt: "GENMED First-Aid Kit Open View showing Pain Relief Gel, Povidone-Iodine Ointment, Antiseptic Solution, Bandage Strips, Cotton Wool & Scissors",
+    src: "/images/hero-slide-1.jpg",
+    alt: "GENMED First-Aid Kit Closed Front View",
+    caption: "Front Box",
+  },
+  {
+    src: "/images/hero-slide-2.jpg",
+    alt: "GENMED First-Aid Kit Open View Showing All 10 Essential Items",
     caption: "Inside View",
   },
   {
-    src: "/images/genmed-closed-open.jpg",
-    alt: "GENMED First-Aid Kit Closed Front Cover and Open Contents Side-by-Side",
-    caption: "Closed & Open",
-  },
-  {
-    src: "/images/genmed-hero.jpg",
-    alt: "GENMED Transparent Snap-Lock First-Aid Kit Angled Product Shot",
-    caption: "Hard-Shell Box",
-  },
-  {
-    src: "/images/genmed-lifestyle.jpg",
-    alt: "GENMED First-Aid Kit Placed on Clean Home Countertop",
-    caption: "Home Ready",
+    src: "/images/hero-slide-3.jpg",
+    alt: "GENMED First-Aid Kit Ready for Uttarayan on a Sunny Gujarat Terrace",
+    caption: "Uttarayan Ready",
   },
 ];
 
@@ -474,8 +470,8 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Clean 4-Thumb Selector */}
-                <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
+                {/* Clean 3-Thumb Selector */}
+                <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
                   {GALLERY_IMAGES.map((img, i) => (
                     <button
                       key={img.src}
@@ -1870,6 +1866,23 @@ export default function HomePage() {
                       : "Send Order Data on WhatsApp"}
                   </span>
                 </a>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    generateAndDownloadShippingLabel({
+                      orderId: successInfo.orderId,
+                      paymentId: successInfo.paymentId,
+                      paymentStatus: "PREPAID",
+                      customer: successInfo.customer,
+                      pricing: calculatePrice(successInfo.qty, "upi"),
+                    })
+                  }
+                  className="w-full py-2.5 px-4 rounded-xl bg-white border border-[#D7E6EC] hover:border-[#112233] text-[#112233] font-bold text-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                >
+                  <FileDown className="w-3.5 h-3.5 text-[#D61F26]" />
+                  <span>Download Courier Shipping Label (A6 PDF)</span>
+                </button>
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <button

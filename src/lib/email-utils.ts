@@ -25,6 +25,7 @@ export interface BulkInquiryEmailData {
   inquiryId: string;
   companyName: string;
   organizationType: string;
+  brandingOption?: string;
   contactName: string;
   mobile: string;
   email: string;
@@ -45,8 +46,45 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
+function formatNowIst(): string {
+  try {
+    return new Date().toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  } catch {
+    return new Date().toUTCString();
+  }
+}
+
+export function getSmtpUser(): string {
+  return (process.env.SMTP_USER || process.env.SMTP_USERNAME || "").trim();
+}
+
+export function getSmtpPass(): string {
+  const raw = process.env.SMTP_PASS || process.env.SMTP_PASSWORD || "";
+  const host = (process.env.SMTP_HOST || "smtp.gmail.com").toLowerCase();
+  // Gmail App Passwords are often pasted with spaces (xxxx xxxx xxxx xxxx)
+  return host.includes("gmail") ? raw.replace(/\s+/g, "") : raw.trim();
+}
+
+export function getAdminEmail(): string {
+  // Always prioritize explicit ADMIN_EMAIL, then real SMTP_USERNAME inbox (never placeholder support@firstaidkit.in)
+  return (
+    process.env.ADMIN_EMAIL?.trim() ||
+    getSmtpUser() ||
+    process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() ||
+    ""
+  );
+}
+
 export function isSmtpConfigured(): boolean {
-  return Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+  return Boolean(getSmtpUser() && getSmtpPass());
 }
 
 export function createTransporter() {
@@ -55,9 +93,12 @@ export function createTransporter() {
     host: process.env.SMTP_HOST || "smtp.gmail.com",
     port,
     secure: port === 465,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      user: getSmtpUser(),
+      pass: getSmtpPass(),
     },
   });
 }
@@ -68,10 +109,22 @@ export async function sendMailSafe(mailOptions: {
   replyTo?: string;
   subject: string;
   html: string;
+  attachments?: Array<{
+    filename: string;
+    content: Buffer;
+    contentType?: string;
+  }>;
 }): Promise<{ sent: boolean; skipped?: boolean; error?: string }> {
   if (!isSmtpConfigured()) {
-    console.warn("[SMTP] Skipped email (SMTP_USER/SMTP_PASS not set):", mailOptions.subject);
-    return { sent: false, skipped: true, error: "SMTP credentials are not configured in .env.local" };
+    console.warn(
+      "[SMTP] Skipped email (SMTP_USER/SMTP_USERNAME or SMTP_PASS/SMTP_PASSWORD not set):",
+      mailOptions.subject
+    );
+    return {
+      sent: false,
+      skipped: true,
+      error: "SMTP credentials are not configured in .env.local",
+    };
   }
   if (!mailOptions.to) {
     return { sent: false, skipped: true, error: "Recipient email is missing" };
@@ -84,185 +137,352 @@ export async function sendMailSafe(mailOptions: {
   return { sent: true };
 }
 
+function infoRow(label: string, valueHtml: string, border = true): string {
+  return `
+    <tr>
+      <td style="padding:10px 0;font-size:13px;color:#64748b;width:38%;vertical-align:top;${border ? "border-bottom:1px solid #eef2f6;" : ""}">${escapeHtml(label)}</td>
+      <td style="padding:10px 0;font-size:13px;color:#112233;font-weight:600;text-align:right;vertical-align:top;${border ? "border-bottom:1px solid #eef2f6;" : ""}">${valueHtml}</td>
+    </tr>
+  `;
+}
+
+function emailShell(params: {
+  preheader: string;
+  headerBg: string;
+  accentColor: string;
+  badgeText: string;
+  title: string;
+  subtitle: string;
+  bodyHtml: string;
+  footerHtml?: string;
+}): string {
+  return `
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>${escapeHtml(params.title)}</title>
+  </head>
+  <body style="margin:0;padding:0;background:#eef5f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#112233;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(params.preheader)}</div>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#eef5f8;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #d7e6ec;box-shadow:0 12px 32px rgba(17,34,51,0.08);">
+            <!-- Top Accent Bar -->
+            <tr>
+              <td style="height:5px;background:${params.accentColor};font-size:0;line-height:0;">&nbsp;</td>
+            </tr>
+            <!-- Brand Header -->
+            <tr>
+              <td style="background:${params.headerBg};padding:26px 28px;text-align:left;">
+                <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                  <tr>
+                    <td>
+                      <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);color:#fef08a;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;">
+                        ${escapeHtml(params.badgeText)}
+                      </div>
+                      <h1 style="margin:10px 0 4px;font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.3px;">
+                        ${escapeHtml(params.title)}
+                      </h1>
+                      <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.88);">
+                        ${escapeHtml(params.subtitle)}
+                      </p>
+                    </td>
+                    <td align="right" valign="top" style="width:92px;">
+                      <div style="display:inline-block;background:#ffffff;padding:6px 10px;border-radius:8px;font-weight:900;font-size:13px;letter-spacing:-0.4px;color:#0b8f2e;">
+                        <span style="color:#d61f26;">GEN</span>MED<span style="font-size:9px;vertical-align:top;">®</span>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <!-- Body -->
+            <tr>
+              <td style="padding:26px 28px;">
+                ${params.bodyHtml}
+              </td>
+            </tr>
+            <!-- Footer -->
+            <tr>
+              <td style="background:#112233;padding:18px 28px;text-align:center;">
+                ${
+                  params.footerHtml ||
+                  `<p style="margin:0 0 6px;font-size:12px;color:#e2e8f0;font-weight:600;">${escapeHtml(PRODUCT.businessName)} • ${escapeHtml(PRODUCT.certification)}</p>
+                   <p style="margin:0;font-size:11px;color:#94a3b8;">${escapeHtml(PRODUCT.website)} &nbsp;|&nbsp; ${escapeHtml(PRODUCT.supportPhone)}</p>`
+                }
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+  </html>`;
+}
+
+function socialLinksBlock(): string {
+  return `
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-top:20px;background:#f4f9fb;border:1px solid #d7e6ec;border-radius:12px;">
+      <tr>
+        <td style="padding:16px 20px;text-align:center;">
+          <p style="margin:0 0 10px;font-size:13px;color:#112233;font-weight:700;">Thank you for choosing GENMED®! Stay connected with us:</p>
+          <a href="${PRODUCT.googleReviewUrl}" target="_blank" style="display:inline-block;margin:3px 4px;padding:8px 14px;background:#0b8f2e;color:#ffffff;text-decoration:none;border-radius:8px;font-size:12px;font-weight:700;">Leave Google 5★ Review</a>
+          <a href="${PRODUCT.instagramUrl}" target="_blank" style="display:inline-block;margin:3px 4px;padding:8px 14px;background:#fdf2f8;border:1px solid #fbcfe8;color:#be185d;text-decoration:none;border-radius:8px;font-size:12px;font-weight:700;">Instagram</a>
+          <a href="${PRODUCT.facebookUrl}" target="_blank" style="display:inline-block;margin:3px 4px;padding:8px 14px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;text-decoration:none;border-radius:8px;font-size:12px;font-weight:700;">Facebook</a>
+        </td>
+      </tr>
+    </table>
+  `;
+}
+
 export function getAdminOrderHtml(order: OrderEmailData): string {
+  const cleanPhone = order.mobile.replace(/\D/g, "");
+  const waHref = `https://wa.me/${cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone}`;
   const discountRow =
     order.discountAmount && order.discountAmount > 0
-      ? `<tr>
-           <td style="padding:8px 0;color:#475569;">Multi-Qty Discount (${escapeHtml(order.discountPercent)}%):</td>
-           <td style="padding:8px 0;text-align:right;color:#15803d;font-weight:600;">-₹${escapeHtml(order.discountAmount)}</td>
-         </tr>`
+      ? infoRow(
+          `Multi-Qty Discount (${order.discountPercent}%)`,
+          `<span style="color:#0b8f2e;">−₹${escapeHtml(order.discountAmount)}</span>`
+        )
       : "";
 
-  return `
-    <div style="font-family:Arial,sans-serif;color:#1e293b;max-width:620px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
-      <div style="background:linear-gradient(135deg,#0b8f2e,#112233);padding:22px;text-align:center;">
-        <h1 style="color:#ffffff;margin:0;font-size:22px;">GENMED® First-Aid Kit — New Order</h1>
-        <p style="color:#dcfce7;margin:6px 0 0;font-weight:bold;font-size:14px;">Order ID: ${escapeHtml(order.orderId)}</p>
-      </div>
-      <div style="padding:24px;background:#ffffff;">
-        <h2 style="color:#0b8f2e;border-bottom:2px solid #eaf7ee;padding-bottom:6px;margin-top:0;font-size:16px;">Customer Details</h2>
-        <p style="margin:6px 0;"><strong>Name:</strong> ${escapeHtml(order.name)}</p>
-        <p style="margin:6px 0;"><strong>Mobile:</strong> ${escapeHtml(order.mobile)}</p>
-        <p style="margin:6px 0;"><strong>Email:</strong> ${escapeHtml(order.email)}</p>
-        <p style="margin:6px 0;"><strong>Address:</strong> ${escapeHtml(order.address)}, ${escapeHtml(order.city)}, ${escapeHtml(order.state)} - ${escapeHtml(order.pincode)}</p>
+  const bodyHtml = `
+    <!-- Quick Highlight Metrics -->
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px;background:#f4f9fb;border:1px solid #d7e6ec;border-radius:12px;">
+      <tr>
+        <td style="padding:14px 16px;text-align:center;width:33%;border-right:1px solid #d7e6ec;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;font-weight:700;">Quantity</div>
+          <div style="font-size:20px;font-weight:900;color:#112233;margin-top:2px;">${escapeHtml(order.qty)} Kit(s)</div>
+        </td>
+        <td style="padding:14px 16px;text-align:center;width:34%;border-right:1px solid #d7e6ec;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;font-weight:700;">Total Paid</div>
+          <div style="font-size:22px;font-weight:900;color:#0b8f2e;margin-top:2px;">₹${escapeHtml(order.total)}</div>
+        </td>
+        <td style="padding:14px 16px;text-align:center;width:33%;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#64748b;font-weight:700;">Status</div>
+          <div style="font-size:12px;font-weight:800;color:#0b8f2e;margin-top:6px;">VERIFIED</div>
+        </td>
+      </tr>
+    </table>
 
-        <h2 style="color:#0b8f2e;border-bottom:2px solid #eaf7ee;padding-bottom:6px;margin-top:24px;font-size:16px;">Order Summary</h2>
-        <table style="width:100%;border-collapse:collapse;font-size:14px;">
-          <tr>
-            <td style="padding:8px 0;color:#475569;">Product:</td>
-            <td style="padding:8px 0;text-align:right;font-weight:600;">${escapeHtml(PRODUCT.name)}</td>
-          </tr>
-          <tr>
-            <td style="padding:8px 0;color:#475569;">Quantity:</td>
-            <td style="padding:8px 0;text-align:right;font-weight:700;">${escapeHtml(order.qty)} Kit(s)</td>
-          </tr>
-          <tr>
-            <td style="padding:8px 0;color:#475569;">Payment Method:</td>
-            <td style="padding:8px 0;text-align:right;font-weight:600;">${escapeHtml(order.payment)}</td>
-          </tr>
-          ${order.paymentId ? `<tr><td style="padding:8px 0;color:#475569;">Payment ID:</td><td style="padding:8px 0;text-align:right;font-family:monospace;">${escapeHtml(order.paymentId)}</td></tr>` : ""}
-          ${order.subtotal ? `<tr><td style="padding:8px 0;color:#475569;">Subtotal:</td><td style="padding:8px 0;text-align:right;">₹${escapeHtml(order.subtotal)}</td></tr>` : ""}
-          ${discountRow}
-          <tr style="border-top:2px solid #e2e8f0;">
-            <td style="padding:12px 0;font-weight:700;font-size:16px;">Total Amount:</td>
-            <td style="padding:12px 0;text-align:right;font-weight:800;font-size:20px;color:#d61f26;">₹${escapeHtml(order.total)}</td>
-          </tr>
-        </table>
-      </div>
-      <div style="background:#f8fafc;padding:14px;text-align:center;color:#64748b;font-size:12px;">
-        Automated notification from ${escapeHtml(PRODUCT.name)} Storefront.
-      </div>
-    </div>
+    <!-- Customer Details -->
+    <p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#0b8f2e;">Customer &amp; Delivery Details</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px;">
+      ${infoRow("Customer Name", escapeHtml(order.name))}
+      ${infoRow("Mobile Number", `<a href="tel:+91${escapeHtml(cleanPhone)}" style="color:#0b8f2e;text-decoration:none;">${escapeHtml(order.mobile)}</a>`)}
+      ${infoRow("Email Address", `<a href="mailto:${escapeHtml(order.email)}" style="color:#112233;text-decoration:none;">${escapeHtml(order.email)}</a>`)}
+      ${infoRow("Delivery Address", `${escapeHtml(order.address)}, ${escapeHtml(order.city)}, ${escapeHtml(order.state)} - ${escapeHtml(order.pincode)}`, false)}
+    </table>
+
+    <!-- Order Breakdown -->
+    <p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#0b8f2e;">Order Summary</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:22px;">
+      ${infoRow("Order ID", `<span style="font-family:monospace;">${escapeHtml(order.orderId)}</span>`)}
+      ${order.paymentId ? infoRow("Payment ID", `<span style="font-family:monospace;">${escapeHtml(order.paymentId)}</span>`) : ""}
+      ${infoRow("Product", escapeHtml(PRODUCT.name))}
+      ${infoRow("Payment Method", escapeHtml(order.payment))}
+      ${order.subtotal ? infoRow("Subtotal", `₹${escapeHtml(order.subtotal)}`) : ""}
+      ${discountRow}
+      ${infoRow("Shipping", `<span style="color:#0b8f2e;">FREE</span>`)}
+      <tr>
+        <td style="padding:12px 0 0;font-size:15px;font-weight:800;color:#112233;">Total Amount</td>
+        <td style="padding:12px 0 0;font-size:20px;font-weight:900;color:#d61f26;text-align:right;">₹${escapeHtml(order.total)}</td>
+      </tr>
+    </table>
+
+    <!-- Quick Action Buttons -->
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+      <tr>
+        <td align="center" style="padding-top:4px;">
+          <a href="${waHref}" target="_blank" style="display:inline-block;margin:4px;padding:11px 18px;background:#0b8f2e;color:#ffffff;text-decoration:none;border-radius:10px;font-size:13px;font-weight:700;">WhatsApp Customer</a>
+          <a href="tel:+91${escapeHtml(cleanPhone)}" style="display:inline-block;margin:4px;padding:11px 18px;background:#112233;color:#ffffff;text-decoration:none;border-radius:10px;font-size:13px;font-weight:700;">Call Customer</a>
+        </td>
+      </tr>
+    </table>
+    <p style="margin:14px 0 0;font-size:11px;color:#94a3b8;text-align:center;">Received on ${escapeHtml(formatNowIst())} IST</p>
   `;
+
+  return emailShell({
+    preheader: `New paid order ${order.orderId} from ${order.name} — ${order.qty} Kit(s) (₹${order.total})`,
+    headerBg: "linear-gradient(135deg,#0b8f2e,#112233)",
+    accentColor: "#d61f26",
+    badgeText: order.isResend ? "Resent Order Alert" : "New Paid Order",
+    title: `${order.qty} Kit(s) — ₹${order.total}`,
+    subtitle: `Order ID: ${order.orderId} • ${order.name}`,
+    bodyHtml,
+  });
 }
 
 export function getCustomerOrderHtml(order: OrderEmailData): string {
   const discountRow =
     order.discountAmount && order.discountAmount > 0
-      ? `<tr>
-           <td style="padding:8px 0;color:#64748b;">Multi-Qty Savings (${escapeHtml(order.discountPercent)}%):</td>
-           <td style="padding:8px 0;text-align:right;color:#15803d;font-weight:600;">-₹${escapeHtml(order.discountAmount)}</td>
-         </tr>`
+      ? infoRow(
+          `Multi-Qty Savings (${order.discountPercent}%)`,
+          `<span style="color:#0b8f2e;">−₹${escapeHtml(order.discountAmount)}</span>`
+        )
       : "";
 
-  return `
-    <div style="font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
-      <div style="background:linear-gradient(135deg,#0b8f2e,#112233);padding:34px 20px;text-align:center;">
-        <div style="font-size:36px;margin-bottom:8px;">✓</div>
-        <h1 style="color:#ffffff;margin:0;font-size:24px;font-weight:800;letter-spacing:0.5px;">ORDER CONFIRMED</h1>
-        <p style="color:#dcfce7;margin:8px 0 0;font-weight:600;">Thank you for choosing ${escapeHtml(PRODUCT.name)}</p>
-      </div>
-      <div style="padding:28px;background:#ffffff;">
-        <p style="font-size:16px;line-height:1.6;color:#334155;">Hi <strong>${escapeHtml(order.name)}</strong>,</p>
-        <p style="font-size:15px;line-height:1.6;color:#475569;">We have received your order and GENMED Shoppes Pvt. Ltd. is preparing your First-Aid Kit(s) for dispatch.</p>
-        <div style="margin:24px 0;padding:18px;background:#eaf7ee;border-radius:12px;border:1px solid #bbf7d0;">
-          <h3 style="margin:0 0 12px;color:#112233;font-size:16px;">Order Summary</h3>
-          <table style="width:100%;border-collapse:collapse;font-size:14px;">
-            <tr>
-              <td style="padding:7px 0;color:#64748b;">Order ID:</td>
-              <td style="padding:7px 0;text-align:right;font-weight:700;color:#0b8f2e;">${escapeHtml(order.orderId)}</td>
-            </tr>
-            <tr>
-              <td style="padding:7px 0;color:#64748b;">Item:</td>
-              <td style="padding:7px 0;text-align:right;font-weight:600;">${escapeHtml(PRODUCT.name)}</td>
-            </tr>
-            <tr>
-              <td style="padding:7px 0;color:#64748b;">Quantity:</td>
-              <td style="padding:7px 0;text-align:right;font-weight:600;">${escapeHtml(order.qty)} Kit(s)</td>
-            </tr>
-            <tr>
-              <td style="padding:7px 0;color:#64748b;">Payment:</td>
-              <td style="padding:7px 0;text-align:right;font-weight:600;">${escapeHtml(order.payment)}</td>
-            </tr>
-            ${discountRow}
-            <tr style="border-top:1px solid #bbf7d0;">
-              <td style="padding:12px 0;font-weight:700;color:#112233;">Total Amount:</td>
-              <td style="padding:12px 0;text-align:right;font-weight:800;color:#d61f26;font-size:20px;">₹${escapeHtml(order.total)}</td>
-            </tr>
-          </table>
-        </div>
-        <p style="font-size:14px;color:#334155;margin:16px 0 4px;"><strong>Delivery Address:</strong></p>
-        <p style="font-size:14px;color:#475569;margin:0 0 20px;">${escapeHtml(order.address)}, ${escapeHtml(order.city)}, ${escapeHtml(order.state)} - ${escapeHtml(order.pincode)}</p>
-        <div style="text-align:center;background:#f8fafc;padding:14px;border-radius:10px;">
-          <div style="font-size:13px;color:#64748b;">🚚 Expected Delivery</div>
-          <div style="font-size:17px;font-weight:700;color:#0f766e;margin-top:2px;">${escapeHtml(PRODUCT.deliveryTimeline)}</div>
-        </div>
-        <div style="text-align:center;margin-top:22px;padding:16px;background:#f4f9fb;border-radius:10px;border:1px solid #d7e6ec;">
-          <p style="margin:0 0 10px;font-size:13px;color:#112233;font-weight:700;">Thank you for choosing GENMED! Share your feedback:</p>
-          <p style="margin:0 0 10px;">
-            <a href="${PRODUCT.googleReviewUrl}" target="_blank" style="display:inline-block;padding:8px 14px;background:#0b8f2e;color:#ffffff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:700;">⭐ Leave a Google 5★ Review</a>
-          </p>
-          <p style="margin:0;font-size:12px;color:#475569;">
-            Follow us:
-            <a href="${PRODUCT.instagramUrl}" target="_blank" style="color:#be185d;font-weight:700;text-decoration:none;">Instagram</a>
-            &nbsp;|&nbsp;
-            <a href="${PRODUCT.facebookUrl}" target="_blank" style="color:#1d4ed8;font-weight:700;text-decoration:none;">Facebook</a>
-          </p>
-        </div>
-        <p style="font-size:13px;color:#64748b;text-align:center;margin-top:18px;">
-          Need help? Reply to this email or WhatsApp us at <strong>${escapeHtml(PRODUCT.supportPhone)}</strong>
-        </p>
-      </div>
-      <div style="background:#0f172a;padding:16px;text-align:center;">
-        <p style="color:#94a3b8;margin:0;font-size:12px;">&copy; ${new Date().getFullYear()} ${escapeHtml(PRODUCT.businessName)}. All rights reserved.</p>
-      </div>
+  const bodyHtml = `
+    <p style="margin:0 0 8px;font-size:15px;color:#112233;">Hi <strong>${escapeHtml(order.name)}</strong>,</p>
+    <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569;">
+      Thank you for your order! We have received your payment and our dispatch team at <strong>${escapeHtml(PRODUCT.businessName)}</strong> is preparing your <strong>${escapeHtml(PRODUCT.name)}</strong>.
+    </p>
+
+    <div style="margin:0 0 20px;padding:18px 20px;background:#eaf7ee;border:1px solid #bbf7d0;border-radius:12px;">
+      <p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#0b8f2e;">Order Summary</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+        ${infoRow("Order ID", `<span style="font-family:monospace;color:#0b8f2e;">${escapeHtml(order.orderId)}</span>`)}
+        ${order.paymentId ? infoRow("Payment ID", `<span style="font-family:monospace;">${escapeHtml(order.paymentId)}</span>`) : ""}
+        ${infoRow("Product", escapeHtml(PRODUCT.name))}
+        ${infoRow("Quantity", `${escapeHtml(order.qty)} Kit(s)`)}
+        ${infoRow("Payment", escapeHtml(order.payment))}
+        ${discountRow}
+        ${infoRow("Shipping", `<span style="color:#0b8f2e;">FREE</span>`)}
+        <tr>
+          <td style="padding:12px 0 0;font-size:15px;font-weight:800;color:#112233;">Total Paid</td>
+          <td style="padding:12px 0 0;font-size:20px;font-weight:900;color:#d61f26;text-align:right;">₹${escapeHtml(order.total)}</td>
+        </tr>
+      </table>
     </div>
+
+    <div style="margin:0 0 18px;padding:14px 18px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+      <p style="margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#64748b;">Delivery Address</p>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#112233;font-weight:500;">${escapeHtml(order.address)}, ${escapeHtml(order.city)}, ${escapeHtml(order.state)} - ${escapeHtml(order.pincode)}</p>
+    </div>
+
+    <div style="text-align:center;padding:14px;background:#112233;border-radius:10px;color:#ffffff;">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Expected Delivery</div>
+      <div style="font-size:16px;font-weight:800;color:#4ade80;margin-top:2px;">${escapeHtml(PRODUCT.deliveryTimeline)}</div>
+    </div>
+
+    ${socialLinksBlock()}
   `;
+
+  return emailShell({
+    preheader: `Order Confirmed (${order.orderId}) — ${order.qty} × ${PRODUCT.name}`,
+    headerBg: "linear-gradient(135deg,#0b8f2e,#086320)",
+    accentColor: "#d61f26",
+    badgeText: "Order Confirmed ✓",
+    title: "Thank You for Your Order!",
+    subtitle: `Order ID: ${order.orderId} • ${order.qty} Kit(s)`,
+    bodyHtml,
+  });
 }
 
 export function getAdminBulkHtml(data: BulkInquiryEmailData): string {
-  return `
-    <div style="font-family:Arial,sans-serif;color:#1e293b;max-width:620px;margin:0 auto;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;">
-      <div style="background:linear-gradient(135deg,#0f766e,#115e59);padding:22px;text-align:center;">
-        <h1 style="color:#ffffff;margin:0;font-size:22px;">🏢 New Bulk Order Inquiry</h1>
-        <p style="color:#ccfbf1;margin:6px 0 0;font-weight:bold;font-size:14px;">Ref: ${escapeHtml(data.inquiryId)} | Qty: ${escapeHtml(data.qty)} Kits</p>
-      </div>
-      <div style="padding:24px;background:#ffffff;">
-        <table style="width:100%;border-collapse:collapse;font-size:14px;">
-          <tr><td style="padding:7px 0;color:#475569;width:160px;"><strong>Organization:</strong></td><td style="padding:7px 0;">${escapeHtml(data.companyName)}</td></tr>
-          <tr><td style="padding:7px 0;color:#475569;"><strong>Type:</strong></td><td style="padding:7px 0;">${escapeHtml(data.organizationType)}</td></tr>
-          <tr><td style="padding:7px 0;color:#475569;"><strong>Quantity Needed:</strong></td><td style="padding:7px 0;font-weight:800;color:#0f766e;font-size:16px;">${escapeHtml(data.qty)} Kits</td></tr>
-          <tr><td style="padding:7px 0;color:#475569;"><strong>Contact Person:</strong></td><td style="padding:7px 0;">${escapeHtml(data.contactName)}</td></tr>
-          <tr><td style="padding:7px 0;color:#475569;"><strong>Mobile:</strong></td><td style="padding:7px 0;">${escapeHtml(data.mobile)}</td></tr>
-          <tr><td style="padding:7px 0;color:#475569;"><strong>Email:</strong></td><td style="padding:7px 0;">${escapeHtml(data.email)}</td></tr>
-          <tr><td style="padding:7px 0;color:#475569;"><strong>Delivery Location:</strong></td><td style="padding:7px 0;">${escapeHtml(data.city)}, ${escapeHtml(data.state)}</td></tr>
-          ${data.gstNumber ? `<tr><td style="padding:7px 0;color:#475569;"><strong>GST Number:</strong></td><td style="padding:7px 0;">${escapeHtml(data.gstNumber)}</td></tr>` : ""}
-          ${data.requiredBy ? `<tr><td style="padding:7px 0;color:#475569;"><strong>Required By:</strong></td><td style="padding:7px 0;">${escapeHtml(data.requiredBy)}</td></tr>` : ""}
-        </table>
-        ${data.notes ? `<div style="margin-top:16px;padding:12px;background:#f8fafc;border-left:4px solid #0f766e;border-radius:4px;"><strong>Requirements / Notes:</strong><p style="margin:6px 0 0;color:#334155;">${escapeHtml(data.notes)}</p></div>` : ""}
-      </div>
-      <div style="background:#f1f5f9;padding:12px;text-align:center;color:#64748b;font-size:12px;">
-        Reply directly to this email to send quotation to ${escapeHtml(data.contactName)}.
-      </div>
-    </div>
+  const cleanPhone = data.mobile.replace(/\D/g, "");
+  const waHref = `https://wa.me/${cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone}?text=${encodeURIComponent(`Hi ${data.contactName}, thank you for your bulk inquiry (${data.inquiryId}) for ${data.qty} GENMED First-Aid Kits. Sharing your quotation shortly.`)}`;
+
+  const bodyHtml = `
+    <!-- Top Highlight Metrics -->
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px;background:#eaf7ee;border:1px solid #bbf7d0;border-radius:12px;">
+      <tr>
+        <td style="padding:14px 12px;text-align:center;width:33%;border-right:1px solid #bbf7d0;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#0b8f2e;font-weight:800;">Quantity</div>
+          <div style="font-size:22px;font-weight:900;color:#112233;margin-top:2px;">${escapeHtml(data.qty)} Kits</div>
+        </td>
+        <td style="padding:14px 12px;text-align:center;width:34%;border-right:1px solid #bbf7d0;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#0b8f2e;font-weight:800;">Branding</div>
+          <div style="font-size:12px;font-weight:800;color:#112233;margin-top:6px;">${escapeHtml(data.brandingOption || "Standard GENMED®")}</div>
+        </td>
+        <td style="padding:14px 12px;text-align:center;width:33%;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#0b8f2e;font-weight:800;">Ref ID</div>
+          <div style="font-size:13px;font-family:monospace;font-weight:800;color:#d61f26;margin-top:5px;">${escapeHtml(data.inquiryId)}</div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Organization Details -->
+    <p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#0b8f2e;">Organization &amp; Requirement</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px;">
+      ${infoRow("Organization Name", escapeHtml(data.companyName))}
+      ${infoRow("Organization Type", escapeHtml(data.organizationType))}
+      ${infoRow("Branding Option", `<span style="display:inline-block;padding:2px 8px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:700;">${escapeHtml(data.brandingOption || "Standard GENMED®")}</span>`)}
+      ${infoRow("Quantity Needed", `${escapeHtml(data.qty)} Kits`)}
+      ${infoRow("Delivery Location", `${escapeHtml(data.city)}, ${escapeHtml(data.state)}`, Boolean(data.gstNumber || data.requiredBy))}
+      ${data.gstNumber ? infoRow("GSTIN", `<span style="font-family:monospace;">${escapeHtml(data.gstNumber)}</span>`, Boolean(data.requiredBy)) : ""}
+      ${data.requiredBy ? infoRow("Target Delivery Date", escapeHtml(data.requiredBy), false) : ""}
+    </table>
+
+    <!-- Contact Person Details -->
+    <p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#0b8f2e;">Contact Person</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom:20px;">
+      ${infoRow("Name", escapeHtml(data.contactName))}
+      ${infoRow("Mobile / WhatsApp", `<a href="tel:+91${escapeHtml(cleanPhone)}" style="color:#0b8f2e;text-decoration:none;">+91 ${escapeHtml(data.mobile)}</a>`)}
+      ${infoRow("Email Address", `<a href="mailto:${escapeHtml(data.email)}" style="color:#1d4ed8;text-decoration:none;">${escapeHtml(data.email)}</a>`, false)}
+    </table>
+
+    ${
+      data.notes
+        ? `<div style="margin:0 0 22px;padding:14px 18px;background:#f8fafc;border-left:4px solid #0b8f2e;border-radius:8px;">
+             <p style="margin:0 0 4px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0b8f2e;">Additional Notes / Branding Details</p>
+             <p style="margin:0;font-size:13px;line-height:1.5;color:#1e293b;">${escapeHtml(data.notes)}</p>
+           </div>`
+        : ""
+    }
+
+    <!-- One-Click Action Buttons -->
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+      <tr>
+        <td align="center" style="padding-top:4px;">
+          <a href="${waHref}" target="_blank" style="display:inline-block;margin:4px;padding:11px 18px;background:#0b8f2e;color:#ffffff;text-decoration:none;border-radius:10px;font-size:13px;font-weight:700;">WhatsApp Buyer</a>
+          <a href="mailto:${escapeHtml(data.email)}?subject=${encodeURIComponent(`GENMED Quotation — ${data.inquiryId} (${data.qty} Kits)`)}" style="display:inline-block;margin:4px;padding:11px 18px;background:#112233;color:#ffffff;text-decoration:none;border-radius:10px;font-size:13px;font-weight:700;">Reply Quote Email</a>
+          <a href="tel:+91${escapeHtml(cleanPhone)}" style="display:inline-block;margin:4px;padding:11px 18px;background:#d61f26;color:#ffffff;text-decoration:none;border-radius:10px;font-size:13px;font-weight:700;">Call Now</a>
+        </td>
+      </tr>
+    </table>
+    <p style="margin:14px 0 0;font-size:11px;color:#94a3b8;text-align:center;">Inquiry submitted on ${escapeHtml(formatNowIst())} IST</p>
   `;
+
+  return emailShell({
+    preheader: `Bulk/Branding Inquiry ${data.inquiryId} from ${data.companyName} — ${data.qty} Kits (${data.brandingOption || "Standard"})`,
+    headerBg: "linear-gradient(135deg,#112233,#0b8f2e)",
+    accentColor: "#f59e0b",
+    badgeText: "New Corporate & Branding Inquiry",
+    title: `${data.companyName}`,
+    subtitle: `${data.qty} Kits • ${data.city}, ${data.state} • Ref: ${data.inquiryId}`,
+    bodyHtml,
+  });
 }
 
 export function getCustomerBulkHtml(data: BulkInquiryEmailData): string {
-  return `
-    <div style="font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
-      <div style="background:linear-gradient(135deg,#0f766e,#0d9488);padding:32px 20px;text-align:center;">
-        <h1 style="color:#ffffff;margin:0;font-size:24px;font-weight:800;">Bulk Inquiry Received</h1>
-        <p style="color:#ccfbf1;margin:8px 0 0;font-size:14px;">Reference ID: ${escapeHtml(data.inquiryId)}</p>
-      </div>
-      <div style="padding:26px;background:#ffffff;">
-        <p style="font-size:15px;color:#334155;">Hi <strong>${escapeHtml(data.contactName)}</strong>,</p>
-        <p style="font-size:15px;color:#475569;line-height:1.6;">
-          Thank you for reaching out on behalf of <strong>${escapeHtml(data.companyName)}</strong>. Our B2B sales team has received your inquiry for <strong>${escapeHtml(data.qty)} ${escapeHtml(PRODUCT.name)}</strong> units and will share a custom GST quotation within <strong>2 business hours</strong>.
-        </p>
-        <div style="margin:20px 0;padding:16px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;font-size:14px;">
-          <p style="margin:4px 0;"><strong>Organization:</strong> ${escapeHtml(data.companyName)} (${escapeHtml(data.organizationType)})</p>
-          <p style="margin:4px 0;"><strong>Quantity:</strong> ${escapeHtml(data.qty)} Kits</p>
-          <p style="margin:4px 0;"><strong>Delivery Location:</strong> ${escapeHtml(data.city)}, ${escapeHtml(data.state)}</p>
-          ${data.requiredBy ? `<p style="margin:4px 0;"><strong>Target Date:</strong> ${escapeHtml(data.requiredBy)}</p>` : ""}
-        </div>
-        <p style="font-size:13px;color:#64748b;text-align:center;">
-          Urgent requirement? Call or WhatsApp us directly at <strong>${escapeHtml(PRODUCT.supportPhone)}</strong>
-        </p>
-      </div>
-      <div style="background:#0f172a;padding:14px;text-align:center;color:#94a3b8;font-size:12px;">
-        &copy; ${new Date().getFullYear()} ${escapeHtml(PRODUCT.businessName)}
-      </div>
+  const bodyHtml = `
+    <p style="margin:0 0 8px;font-size:15px;color:#112233;">Hi <strong>${escapeHtml(data.contactName)}</strong>,</p>
+    <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569;">
+      Thank you for reaching out on behalf of <strong>${escapeHtml(data.companyName)}</strong>! Our B2B &amp; Custom Branding team has received your inquiry for <strong>${escapeHtml(data.qty)} ${escapeHtml(PRODUCT.name)}</strong> units and will send you a formal GST quotation within <strong>2 business hours</strong>.
+    </p>
+
+    <div style="margin:0 0 20px;padding:18px 20px;background:#eaf7ee;border:1px solid #bbf7d0;border-radius:12px;">
+      <p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#0b8f2e;">Inquiry Summary</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+        ${infoRow("Reference ID", `<span style="font-family:monospace;color:#d61f26;">${escapeHtml(data.inquiryId)}</span>`)}
+        ${infoRow("Organization", `${escapeHtml(data.companyName)} (${escapeHtml(data.organizationType)})`)}
+        ${infoRow("Branding Option", escapeHtml(data.brandingOption || "Standard GENMED®"))}
+        ${infoRow("Quantity Requested", `${escapeHtml(data.qty)} Kits`)}
+        ${infoRow("Delivery Location", `${escapeHtml(data.city)}, ${escapeHtml(data.state)}`, Boolean(data.gstNumber || data.requiredBy))}
+        ${data.gstNumber ? infoRow("GSTIN", `<span style="font-family:monospace;">${escapeHtml(data.gstNumber)}</span>`, Boolean(data.requiredBy)) : ""}
+        ${data.requiredBy ? infoRow("Target Delivery Date", escapeHtml(data.requiredBy), false) : ""}
+      </table>
     </div>
+
+    <div style="text-align:center;padding:14px 16px;background:#112233;border-radius:10px;color:#ffffff;">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Urgent Requirement or Logo File?</div>
+      <div style="font-size:14px;font-weight:700;color:#4ade80;margin-top:4px;">Call or WhatsApp us: ${escapeHtml(PRODUCT.supportPhone)}</div>
+    </div>
+
+    ${socialLinksBlock()}
   `;
+
+  return emailShell({
+    preheader: `Bulk Inquiry Received (${data.inquiryId}) — ${PRODUCT.name}`,
+    headerBg: "linear-gradient(135deg,#0b8f2e,#112233)",
+    accentColor: "#d61f26",
+    badgeText: "Inquiry Received ✓",
+    title: "We've Got Your Bulk Inquiry!",
+    subtitle: `Reference ID: ${data.inquiryId} • ${data.qty} Kits`,
+    bodyHtml,
+  });
 }

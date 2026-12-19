@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { PRODUCT } from "@/lib/product";
-import { getAdminOrderHtml, getCustomerOrderHtml, sendMailSafe } from "@/lib/email-utils";
+import { calculatePrice, PRODUCT } from "@/lib/product";
+import {
+  getAdminEmail,
+  getAdminOrderHtml,
+  getCustomerOrderHtml,
+  getSmtpUser,
+  sendMailSafe,
+} from "@/lib/email-utils";
+import { getShippingLabelPdfBuffer } from "@/lib/shipping-label";
 
 export async function POST(req: Request) {
   try {
@@ -51,16 +58,46 @@ export async function POST(req: Request) {
           payment: "Online / UPI (Webhook Verified)",
         };
 
+        const pricing = calculatePrice(orderData.qty, "upi");
+        let labelAttachment: Array<{ filename: string; content: Buffer; contentType: string }> = [];
+        try {
+          const buf = getShippingLabelPdfBuffer({
+            orderId: orderData.orderId,
+            paymentId: orderData.paymentId,
+            paymentStatus: "PREPAID",
+            customer: {
+              name: orderData.name,
+              mobile: orderData.mobile,
+              email: orderData.email,
+              address: orderData.address,
+              city: orderData.city,
+              state: orderData.state,
+              pincode: orderData.pincode,
+            },
+            pricing,
+          });
+          labelAttachment = [
+            {
+              filename: `GENMED_ShippingLabel_${orderData.orderId}.pdf`,
+              content: buf,
+              contentType: "application/pdf",
+            },
+          ];
+        } catch (labelErr) {
+          console.warn("[Webhook Label PDF Error]", labelErr);
+        }
+
         await Promise.allSettled([
           sendMailSafe({
-            from: `"${PRODUCT.name} (Webhook)" <${process.env.SMTP_USER}>`,
-            to: process.env.ADMIN_EMAIL,
+            from: `"${PRODUCT.name} (Webhook)" <${getSmtpUser()}>`,
+            to: getAdminEmail(),
             replyTo: orderData.email,
             subject: `🚨 [WEBHOOK] NEW ORDER: ${orderData.name} — ${orderData.qty} Kit(s)`,
             html: getAdminOrderHtml(orderData),
+            attachments: labelAttachment,
           }),
           sendMailSafe({
-            from: `"${PRODUCT.name}" <${process.env.SMTP_USER}>`,
+            from: `"${PRODUCT.name}" <${getSmtpUser()}>`,
             to: orderData.email,
             subject: `✅ Order Confirmed (${orderData.orderId}) — ${PRODUCT.name}`,
             html: getCustomerOrderHtml(orderData),

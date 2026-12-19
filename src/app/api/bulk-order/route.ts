@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { generateOrderId, PRODUCT } from "@/lib/product";
 import {
   getAdminBulkHtml,
+  getAdminEmail,
   getCustomerBulkHtml,
+  getSmtpUser,
   sendMailSafe,
   type BulkInquiryEmailData,
 } from "@/lib/email-utils";
@@ -15,6 +17,7 @@ export async function POST(req: Request) {
       inquiryId: generateOrderId("BLK"),
       companyName: String(body.companyName || "").trim(),
       organizationType: String(body.organizationType || "Corporate / Office").trim(),
+      brandingOption: body.brandingOption ? String(body.brandingOption).trim() : "Standard GENMED®",
       contactName: String(body.contactName || "").trim(),
       mobile: String(body.mobile || "").trim(),
       email: String(body.email || "").trim(),
@@ -45,14 +48,14 @@ export async function POST(req: Request) {
 
     const [adminRes, customerRes] = await Promise.all([
       sendMailSafe({
-        from: `"${PRODUCT.name} Bulk Desk" <${process.env.SMTP_USER}>`,
-        to: process.env.ADMIN_EMAIL,
+        from: `"${PRODUCT.name} Bulk Desk" <${getSmtpUser()}>`,
+        to: getAdminEmail(),
         replyTo: data.email,
         subject: `🏢 BULK INQUIRY (${data.qty} Kits): ${data.companyName} — ${data.inquiryId}`,
         html: getAdminBulkHtml(data),
       }),
       sendMailSafe({
-        from: `"${PRODUCT.name} Bulk Desk" <${process.env.SMTP_USER}>`,
+        from: `"${PRODUCT.name} Bulk Desk" <${getSmtpUser()}>`,
         to: data.email,
         subject: `📩 Bulk Inquiry Received (${data.inquiryId}) — ${PRODUCT.name}`,
         html: getCustomerBulkHtml(data),

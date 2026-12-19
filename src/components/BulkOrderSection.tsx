@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { buildWhatsAppBulkMessage, PRODUCT } from "@/lib/product";
 import { WhatsAppIcon } from "./Icons";
+import BrandingShowcase, { type BrandingSample } from "./BrandingShowcase";
 
 const ORG_TYPES = [
   "Corporate / Office",
@@ -130,7 +131,8 @@ export default function BulkOrderSection() {
         body: JSON.stringify({
           ...form,
           qty: Number(form.qty),
-          notes: combinedNotes,
+          brandingOption: form.brandingOption,
+          notes: form.notes.trim(),
         }),
       });
 
@@ -188,6 +190,17 @@ export default function BulkOrderSection() {
     }
   };
 
+  const handleSelectSampleStyle = (sample: BrandingSample) => {
+    setForm((prev) => ({
+      ...prev,
+      brandingOption:
+        sample.styleTag === "Standard Edition" ? "Standard GENMED®" : "Custom Logo Sticker",
+      notes: `Preferred reference style: ${sample.title} (${sample.styleTag})`,
+    }));
+    setShowExtras(true);
+    document.getElementById("branding-inquiry-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   const fieldCls =
     "w-full px-3.5 py-2.5 rounded-xl bg-[#F4F8FA] border border-transparent text-base sm:text-sm text-[#112233] placeholder:text-slate-400 transition-all hover:bg-[#EDF3F6] focus:bg-white focus:border-[#0B8F2E] focus:outline-none focus:ring-2 focus:ring-[#0B8F2E]/20";
 
@@ -211,6 +224,9 @@ export default function BulkOrderSection() {
             employees, clinics, fleets, schools, events &amp; CSR gifting.
           </p>
         </div>
+
+        {/* Real Custom-Branded Client Portfolio Showcase */}
+        <BrandingShowcase onSelectStyle={handleSelectSampleStyle} />
 
         {/* Sleek Top Horizontal Tier Switcher */}
         <div className="max-w-2xl mx-auto mb-6 sm:mb-8">
@@ -243,7 +259,10 @@ export default function BulkOrderSection() {
         </div>
 
         {/* Unified Editorial Split Card */}
-        <div className="rounded-3xl bg-white border border-[#D7E6EC] shadow-[0_24px_60px_rgba(17,34,51,0.08)] overflow-hidden grid lg:grid-cols-12">
+        <div
+          id="branding-inquiry-form"
+          className="rounded-3xl bg-white border border-[#D7E6EC] shadow-[0_24px_60px_rgba(17,34,51,0.08)] overflow-hidden grid lg:grid-cols-12 scroll-mt-24"
+        >
           {/* LEFT: Bold GenMed Green Branding Showcase Panel */}
           <div className="lg:col-span-5 bg-gradient-to-br from-[#0B8F2E] via-[#0A7F29] to-[#086320] text-white p-6 sm:p-8 flex flex-col justify-between gap-7 relative overflow-hidden">
             <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl" />
