@@ -1,3 +1,19 @@
+function formatIndianPhone(raw?: string): string {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 10) return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  return "+91 84693 87000";
+}
+
+function normalizeWhatsApp(raw?: string): string {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return digits;
+  return "918469387000";
+}
+
 export const PRODUCT = {
   id: "genmed-first-aid-kit",
   name: "GENMED® First-Aid Kit",
@@ -22,8 +38,8 @@ export const PRODUCT = {
   bulkThreshold: 10,
   businessName: "GENMED Shoppes Pvt. Ltd.",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@genmed.in",
-  supportPhone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+91 84693 87000",
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918469387000",
+  supportPhone: formatIndianPhone(process.env.NEXT_PUBLIC_SUPPORT_PHONE),
+  whatsappNumber: normalizeWhatsApp(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER),
   deliveryTimeline: "3–5 business days across India",
 } as const;
 
