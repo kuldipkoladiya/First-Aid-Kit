@@ -53,7 +53,7 @@ import BulkOrderSection from "@/components/BulkOrderSection";
 const GALLERY_IMAGES = [
   {
     src: "/images/genmed-open.jpg",
-    alt: "GENMED First-Aid Kit Open View showing Medirest Gel, Povizeal, Baclon, Tulsi Bandage, Cotton Wool & Scissors",
+    alt: "GENMED First-Aid Kit Open View showing Pain Relief Gel, Povidone-Iodine Ointment, Antiseptic Solution, Bandage Strips, Cotton Wool & Scissors",
     caption: "Inside View",
   },
   {
@@ -74,7 +74,7 @@ const GALLERY_IMAGES = [
 ];
 
 const INVENTORY_TABS: { id: KitCategory; label: string }[] = [
-  { id: "all", label: "All 9 Items" },
+  { id: "all", label: "All 10 Items" },
   { id: "relief", label: "Pain & Antiseptic" },
   { id: "dressing", label: "Bandage & Dressing" },
   { id: "tools", label: "Tools & Case" },
@@ -83,7 +83,7 @@ const INVENTORY_TABS: { id: KitCategory; label: string }[] = [
 const GENMED_ADVANTAGES = [
   {
     title: "Genuine Branded Medicines",
-    desc: "Medirest Gel, Povizeal 5% Povidone-Iodine & Baclon Antiseptic included.",
+    desc: "Pain Relief Gel (30g), Povidone-Iodine Ointment (15g) & Antiseptic Solution (100 ml).",
   },
   {
     title: "Clear Snap-Lock Hard Shell",
@@ -91,11 +91,11 @@ const GENMED_ADVANTAGES = [
   },
   {
     title: "Complete Dressing & Wrap Set",
-    desc: "Original Tulsi Bandage, Absorbent Cotton Wool, Blue Crepe & Paper Tape.",
+    desc: "10 Bandage Strips, 20g Absorbent Cotton Wool, Roll Bandage & Adhesive Tape.",
   },
   {
     title: "115mm Stainless Steel Scissors",
-    desc: "Sharp red-grip RU TOP scissors stored securely in its own slot.",
+    desc: "Sharp stainless steel scissors stored securely in its own slot.",
   },
   {
     title: "ISO 9001 : 2015 Certified Co.",
@@ -140,21 +140,21 @@ const QUICK_CARE_PROTOCOL = [
     icon: Droplets,
     title: "Cuts, Scrapes & Wounds",
     action:
-      "Clean with Baclon antiseptic solution using Absorbent Cotton Wool, apply Povizeal 5% Povidone-Iodine ointment, and cover with Tulsi Bandage.",
+      "Clean with Antiseptic Solution (100 ml) using Absorbent Cotton Wool, apply Povidone-Iodine Ointment (15g), and cover with a Bandage Strip.",
   },
   {
     step: "02",
     icon: HeartPulse,
     title: "Pain, Sprains & Strains",
     action:
-      "Massage Medirest Gel (Diclofenac + Menthol) gently onto the affected joint or muscle, then support comfortably with the blue Crepe Roll Bandage.",
+      "Massage Pain Relief Gel (30g) gently onto the affected joint or muscle, then support comfortably with the Roll Bandage.",
   },
   {
     step: "03",
     icon: Bandage,
     title: "Clean Dressing & Fixation",
     action:
-      "Cut dressings accurately with the 115mm RU TOP stainless steel scissors and lock cotton pads neatly using skin-friendly medical paper tape.",
+      "Cut dressings accurately with the First-Aid Scissors and lock cotton pads neatly using skin-friendly Adhesive Tape.",
   },
 ];
 
@@ -170,7 +170,7 @@ const REVIEWS = [
     role: "Family Buyer",
     city: "Ahmedabad",
     rating: 5,
-    text: "Loved that it comes with real trusted items—Medirest Gel, Baclon liquid, Povizeal ointment, and Tulsi bandage inside a strong transparent box. Worth every rupee!",
+    text: "Loved that it comes with all essential items—30g pain relief gel, 100ml antiseptic solution, 15g povidone-iodine ointment, and 10 bandage strips inside a strong transparent box. Worth every rupee!",
   },
   {
     name: "Dr. Sneha Deshmukh",
@@ -191,7 +191,7 @@ const REVIEWS = [
 const FAQS = [
   {
     q: "What exact items come inside the GENMED® First-Aid Kit?",
-    a: "Every sealed kit includes 9 complete essentials: Medirest Gel (pain/sprain relief), Povizeal Povidone-Iodine Ointment 15g, Baclon Chlorhexidine Antiseptic Solution, Original Tulsi Bandage, Absorbent Cotton Wool, Blue Crepe Roll Bandage, Medical Adhesive Paper Tape, RU TOP 115mm Scissors, and the transparent GENMED® snap-lock storage box.",
+    a: "Every sealed kit includes 10 complete essentials: Pain Relief Gel (30g Tube), Povidone-Iodine Ointment (15g Tube), Antiseptic Solution (100 ml), Bandage Strip (10 Pcs), Absorbent Cotton Wool (20g), Roll Bandage (1 Pc), Medical Adhesive Paper Tape (1 Roll), First-Aid Scissors (1 Pc), Adhesive Tape (1 Pc), and the transparent GENMED® snap-lock storage box.",
   },
   {
     q: "How does ordering and WhatsApp confirmation work?",
@@ -420,9 +420,9 @@ export default function HomePage() {
                     {discountPct}% OFF
                   </span>
 
-                  {/* Subtle Top-Right 9-in-1 Tag */}
+                  {/* Subtle Top-Right 10-in-1 Tag */}
                   <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-[#112233]/88 backdrop-blur text-white text-[10px] sm:text-[11px] font-bold tracking-wide">
-                    9-in-1 Box
+                    10-in-1 Box
                   </span>
 
                   {/* Sleek Prev/Next Arrows */}
@@ -495,13 +495,13 @@ export default function HomePage() {
                   <span className="text-[#0B8F2E] font-extrabold uppercase tracking-wider text-[10px]">
                     Inside:
                   </span>
-                  <span>Medirest Gel</span>
+                  <span>Pain Relief Gel (30g)</span>
                   <span className="text-slate-300">•</span>
-                  <span>Povizeal 5%</span>
+                  <span>Povidone-Iodine (15g)</span>
                   <span className="text-slate-300">•</span>
-                  <span>Baclon Liquid</span>
+                  <span>Antiseptic (100 ml)</span>
                   <span className="text-slate-300">•</span>
-                  <span>Tulsi Bandage</span>
+                  <span>Bandage Strips (10 pcs)</span>
                   <span className="text-slate-300">•</span>
                   <span>Cotton, Tape &amp; Scissors</span>
                 </div>
@@ -533,7 +533,7 @@ export default function HomePage() {
                   </h1>
 
                   <p className="text-[13.5px] sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                    9 essential pharmacy-grade items inside a clear snap-lock box — ready for{" "}
+                    10 essential pharmacy-grade items inside a clear snap-lock box — ready for{" "}
                     <strong className="text-[#112233]">cuts, burns, sprains &amp; travel</strong>.
                   </p>
                 </div>
@@ -740,7 +740,7 @@ export default function HomePage() {
         <section className="bg-[#112233] text-white border-b-4 border-[#D61F26]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 lg:divide-x divide-white/15">
             {[
-              { value: "9-in-1", label: "Complete Branded Kit Essentials" },
+              { value: "10-in-1", label: "Complete Branded Kit Essentials" },
               { value: "ISO 9001", label: "Certified GENMED Shoppes Pvt. Ltd." },
               { value: "24 hrs", label: "Fast Dispatch Across India" },
               { value: "12,400+", label: "Homes, Cars & Clinics Equipped" },
@@ -752,6 +752,128 @@ export default function HomePage() {
                 <p className="text-[11px] sm:text-xs text-slate-200 mt-0.5 sm:mt-1">{stat.label}</p>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* === Uttarayan (Makar Sankranti) Special Safety Section === */}
+        <section
+          id="uttarayan"
+          className="py-12 sm:py-16 bg-gradient-to-br from-[#FFF9EB] via-[#FFFFFF] to-[#EEF8F2] border-b border-[#EFE0B8] relative overflow-hidden"
+        >
+          <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#F59E0B]/12 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#0B8F2E]/10 blur-3xl" />
+
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
+            <div className="grid lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+              {/* Left: Festive Uttarayan Rooftop Photo */}
+              <div className="lg:col-span-6 min-w-0">
+                <div className="relative rounded-3xl overflow-hidden border-2 border-white shadow-[0_20px_52px_rgba(17,34,51,0.12)] ring-1 ring-[#EFE0B8] bg-white">
+                  <img
+                    src="/images/uttarayan-kit.jpg"
+                    alt="Transparent First-Aid Kit with wooden firki spools and colorful kites on a sunny Gujarat terrace during Uttarayan"
+                    className="w-full h-auto object-cover aspect-[16/10] sm:aspect-[16/9]"
+                  />
+                  <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D97706] text-white text-[10.5px] sm:text-xs font-extrabold uppercase tracking-wider shadow-md">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Uttarayan Special
+                  </span>
+                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 bg-white/92 backdrop-blur-md border border-white rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-[13px] font-extrabold text-[#112233] truncate">
+                        Terrace Safety Essential
+                      </p>
+                      <p className="text-[10.5px] sm:text-[11px] text-slate-600 truncate">
+                        Keep right beside your firki &amp; kites
+                      </p>
+                    </div>
+                    <span className="shrink-0 px-2.5 py-1 rounded-lg bg-[#0B8F2E] text-white text-[10.5px] font-black tabular-nums">
+                      ₹{PRODUCT.unitPriceOnline}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: High-Converting Festive Copy & Actions */}
+              <div className="lg:col-span-6 space-y-4 sm:space-y-5 min-w-0">
+                <div className="space-y-2.5">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7] border border-[#FCD34D] text-[#92400E] text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.14em]">
+                    Makar Sankranti • Safety First
+                  </span>
+                  <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#112233] font-display leading-[1.12]">
+                    Keep Your Terrace Safe This{" "}
+                    <span className="text-[#D97706]">Uttarayan!</span>
+                  </h2>
+                  <p className="text-[13px] sm:text-[15px] text-slate-600 leading-relaxed">
+                    Celebrate kite flying without worry. From sharp{" "}
+                    <strong className="text-[#112233]">manja finger cuts</strong> to rooftop scrapes
+                    and muscle sprains, have the complete{" "}
+                    <strong className="text-[#0B8F2E]">10-in-1 GENMED® First-Aid Kit</strong> within
+                    arm&apos;s reach.
+                  </p>
+                </div>
+
+                {/* 3 Practical Uttarayan Highlights */}
+                <div className="space-y-2.5">
+                  {[
+                    {
+                      icon: Droplets,
+                      title: "Instant Manja & Finger Cut Care",
+                      desc: "Antiseptic Solution (100 ml), Povidone-Iodine (15g) & 10 Bandage Strips.",
+                      tone: "bg-[#FDECEC] text-[#D61F26]",
+                    },
+                    {
+                      icon: HeartPulse,
+                      title: "Rooftop Sprains & Shoulder Pain",
+                      desc: "Pain Relief Gel (30g Tube) & Roll Bandage for quick soothing relief.",
+                      tone: "bg-[#FEF3C7] text-[#B45309]",
+                    },
+                    {
+                      icon: Bandage,
+                      title: "Easy to Keep on Every Terrace",
+                      desc: "Buy 2 (2% Off) or Buy 3 (4% Off) for family, friends & society rooftops.",
+                      tone: "bg-[#EAF7EE] text-[#0B8F2E]",
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.title}
+                      className="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white border border-[#EFE0B8]/80 shadow-2xs"
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.tone}`}
+                      >
+                        <item.icon className="w-4.5 h-4.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[13px] sm:text-sm font-extrabold text-[#112233] leading-snug">
+                          {item.title}
+                        </p>
+                        <p className="text-[11.5px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Direct CTAs */}
+                <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-1">
+                  <button
+                    onClick={() => openCheckout()}
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#0B8F2E] hover:bg-[#087023] active:scale-[0.99] text-white font-extrabold text-sm btn-genmed-cta transition-all cursor-pointer tabular-nums"
+                  >
+                    <Lock className="w-4 h-4 shrink-0" />
+                    <span>Order for Uttarayan — ₹{pricing.grandTotal}</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" />
+                  </button>
+                  <button
+                    onClick={() => openCheckout(2)}
+                    className="inline-flex items-center justify-center gap-1.5 py-3.5 px-5 rounded-xl bg-white border-2 border-[#F59E0B]/60 hover:border-[#D97706] text-[#92400E] font-extrabold text-sm transition-all cursor-pointer tabular-nums"
+                  >
+                    <span>Buy 2 Pack — ₹{calculatePrice(2, "upi").grandTotal}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1025,7 +1147,7 @@ export default function HomePage() {
             <div className="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
               {[
                 { label: `Save ₹${PRODUCT.mrp - PRODUCT.unitPriceOnline}+ vs MRP`, sub: PRODUCT.hindiTagline },
-                { label: "9 Real Essentials, 1 Hard Box", sub: "Zero filler items inside" },
+                { label: "10 Real Essentials, 1 Hard Box", sub: "Zero filler items inside" },
                 { label: "ISO 9001:2015 Certified", sub: "GENMED Shoppes Pvt. Ltd." },
               ].map((chip) => (
                 <div
@@ -1157,7 +1279,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* === Built for Every Environment === */}
+        {/* === Built for Every Environment (Visual Lifestyle Cards) === */}
         <section className="py-12 sm:py-20 bg-white border-y border-[#D7E6EC]">
           <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
             <div className="text-center max-w-2xl mx-auto">
@@ -1167,41 +1289,68 @@ export default function HomePage() {
               <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#112233] mt-1 font-display">
                 Keep One Wherever Life Happens
               </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-2">
+                Compact, clear, and ready to grab — designed for every space you care about.
+              </p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
               {[
                 {
                   icon: HomeIcon,
+                  img: "/images/usecase-home.jpg",
+                  alt: "Transparent First-Aid Kit on a sunlit home kitchen countertop",
+                  tag: "Home",
                   title: "Home & Family Kitchen",
-                  desc: "Instant access to Baclon, Povizeal, Tulsi Bandage & cotton wool for daily family care.",
+                  desc: "Instant access to Antiseptic Solution, Povidone-Iodine, Bandage Strips & cotton wool for daily family care.",
                 },
                 {
                   icon: Car,
+                  img: "/images/usecase-car.jpg",
+                  alt: "Transparent First-Aid Kit inside a clean SUV trunk organizer",
+                  tag: "Vehicle",
                   title: "Cars, Bikes & Fleets",
                   desc: "Compact transparent hard-shell box stays sealed & dust-free in gloveboxes and boots.",
                 },
                 {
                   icon: Compass,
+                  img: "/images/usecase-travel.jpg",
+                  alt: "Transparent First-Aid Kit beside a backpack and water bottle outdoors",
+                  tag: "Outdoor",
                   title: "Travel & Outdoor Trips",
-                  desc: "Carry Medirest pain relief gel & blue crepe roll on every highway drive or trek.",
+                  desc: "Carry Pain Relief Gel (30g) & Roll Bandage on every highway drive or trek.",
                 },
                 {
                   icon: Briefcase,
+                  img: "/images/usecase-office.jpg",
+                  alt: "Transparent First-Aid Kit on a modern office or clinic desk",
+                  tag: "Work",
                   title: "Shops, Offices & Schools",
                   desc: "Professional GENMED® ISO-certified kit ideal for staff safety & compliance.",
                 },
               ].map((card) => (
                 <div
                   key={card.title}
-                  className="p-5 sm:p-6 rounded-2xl bg-[#F4F9FB] border border-[#D7E6EC] hover:border-[#0B8F2E]/50 transition-colors space-y-3"
+                  className="group rounded-2xl bg-[#F4F9FB] border border-[#D7E6EC] hover:border-[#0B8F2E]/60 hover:shadow-lg transition-all overflow-hidden flex flex-col"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#D7E6EC] text-[#0B8F2E] flex items-center justify-center shadow-2xs">
-                    <card.icon className="w-5 h-5" />
+                  <div className="relative aspect-[4/3] overflow-hidden bg-white">
+                    <img
+                      src={card.img}
+                      alt={card.alt}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur border border-slate-200/80 text-[#0B8F2E] text-[10.5px] font-extrabold shadow-xs">
+                      <card.icon className="w-3.5 h-3.5" />
+                      {card.tag}
+                    </span>
                   </div>
-                  <h3 className="font-extrabold text-[#112233] text-sm sm:text-base">
-                    {card.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{card.desc}</p>
+                  <div className="p-4 sm:p-5 space-y-1.5 flex-1">
+                    <h3 className="font-extrabold text-[#112233] text-sm sm:text-base">
+                      {card.title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                      {card.desc}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1512,7 +1661,7 @@ export default function HomePage() {
               Navigation
             </h4>
             <a href="#inventory" className="block text-slate-300/80 hover:text-white text-xs">
-              Kit Contents (9-in-1)
+              Kit Contents (10-in-1)
             </a>
             <a href="#compare" className="block text-slate-300/80 hover:text-white text-xs">
               Why GENMED®

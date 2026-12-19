@@ -28,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "GENMED® First-Aid Kit — Complete Emergency Care | ISO 9001:2015 Certified",
   description:
-    "Order the authentic GENMED® First-Aid Kit featuring Medirest Gel, Povizeal Povidone-Iodine, Baclon Antiseptic, Tulsi Bandage, Cotton Wool, Crepe Bandage, Tape & RU TOP Scissors. महंगाई से आज़ादी. Direct Razorpay payment with instant WhatsApp order confirmation.",
+    "Order the authentic GENMED® First-Aid Kit featuring Pain Relief Gel (30g), Povidone-Iodine Ointment (15g), Antiseptic Solution (100 ml), Bandage Strips (10 pcs), Cotton Wool (20g), Roll Bandage, Scissors & Adhesive Tape. महंगाई से आज़ादी. Direct Razorpay payment with instant WhatsApp order confirmation.",
 };
 
 export default function RootLayout({
