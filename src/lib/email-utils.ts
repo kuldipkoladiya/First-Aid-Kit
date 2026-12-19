@@ -68,7 +68,7 @@ export function getSmtpUser(): string {
 
 export function getSmtpPass(): string {
   const raw = process.env.SMTP_PASS || process.env.SMTP_PASSWORD || "";
-  const host = (process.env.SMTP_HOST || "smtp.gmail.com").toLowerCase();
+  const host = (process.env.SMTP_HOST || "smtp.gmail.com").trim().toLowerCase();
   // Gmail App Passwords are often pasted with spaces (xxxx xxxx xxxx xxxx)
   return host.includes("gmail") ? raw.replace(/\s+/g, "") : raw.trim();
 }
@@ -88,9 +88,10 @@ export function isSmtpConfigured(): boolean {
 }
 
 export function createTransporter() {
-  const port = parseInt(process.env.SMTP_PORT || "465", 10);
+  const host = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
+  const port = parseInt((process.env.SMTP_PORT || "465").trim(), 10);
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    host,
     port,
     secure: port === 465,
     connectionTimeout: 10000,
