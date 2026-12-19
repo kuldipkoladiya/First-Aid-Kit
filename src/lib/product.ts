@@ -38,7 +38,7 @@ export const PRODUCT = {
   sku: "GM-FAK-01",
   hsn: "30065000",
   mrp: 450,
-  unitPriceOnline: 249,
+  unitPriceOnline: 1,
   unitPriceCod: 299,
   deliveryCharge: 0,
   maxRegularQty: 20,
