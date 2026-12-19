@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  Building2,
   CheckCircle2,
   Send,
   FileText,
@@ -15,19 +14,29 @@ import {
   ChevronDown,
   ArrowRight,
   BadgeCheck,
+  Palette,
+  Gift,
+  Sparkles,
 } from "lucide-react";
 import { buildWhatsAppBulkMessage, PRODUCT } from "@/lib/product";
 import { WhatsAppIcon } from "./Icons";
 
 const ORG_TYPES = [
-  "Hospital / Clinic",
   "Corporate / Office",
+  "Hospital / Clinic",
   "School / College",
   "Factory / Warehouse",
+  "Automobile Dealer / Fleet",
   "Housing Society",
+  "NGO / CSR Drive",
   "Event / Travel Agency",
-  "Dealer / Reseller",
   "Other",
+];
+
+const BRANDING_OPTIONS = [
+  { id: "Custom Logo Sticker", label: "Custom Logo Lid", desc: "Your logo & name on kit" },
+  { id: "Corporate Gift / CSR", label: "Gift / CSR Pack", desc: "Event & employee gifting" },
+  { id: "Standard GENMED®", label: "Standard GENMED®", desc: "Ready-to-ship branded box" },
 ];
 
 const TIER_TABS = [
@@ -53,11 +62,12 @@ function getBulkEstimate(qty: number) {
 export default function BulkOrderSection() {
   const [form, setForm] = useState({
     companyName: "",
-    organizationType: "Hospital / Clinic",
+    organizationType: "Corporate / Office",
+    brandingOption: "Custom Logo Sticker",
     contactName: "",
     mobile: "",
     email: "",
-    qty: 25,
+    qty: 50,
     city: "",
     state: "",
     gstNumber: "",
@@ -94,6 +104,13 @@ export default function BulkOrderSection() {
     form.city.trim() !== "" &&
     form.state.trim() !== "";
 
+  const combinedNotes = [
+    `Branding: ${form.brandingOption}`,
+    form.notes.trim(),
+  ]
+    .filter(Boolean)
+    .join(" | ");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -110,7 +127,11 @@ export default function BulkOrderSection() {
       const res = await fetch("/api/bulk-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, qty: Number(form.qty) }),
+        body: JSON.stringify({
+          ...form,
+          qty: Number(form.qty),
+          notes: combinedNotes,
+        }),
       });
 
       const data = await res.json();
@@ -122,8 +143,8 @@ export default function BulkOrderSection() {
         inquiryId: data.inquiryId,
         emailSent: Boolean(data.email?.admin?.sent),
         message: data.email?.admin?.skipped
-          ? "Inquiry reference created. Configure SMTP credentials in .env.local to deliver live emails."
-          : "Your institutional quote request has been sent directly to our B2B wholesale desk.",
+          ? "Inquiry reference created. Configure SMTP credentials in .env to deliver live emails."
+          : "Your Corporate & Custom Branding inquiry has been sent to our B2B team.",
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -142,12 +163,12 @@ export default function BulkOrderSection() {
       contactName: form.contactName || "Buyer",
       mobile: form.mobile || "Not provided",
       email: form.email || "Not provided",
-      qty: Number(form.qty || 25),
+      qty: Number(form.qty || 50),
       city: form.city || "India",
       state: form.state || "",
       gstNumber: form.gstNumber || undefined,
       requiredBy: form.requiredBy || undefined,
-      notes: form.notes || undefined,
+      notes: combinedNotes || undefined,
     });
     window.open(
       `https://wa.me/${PRODUCT.whatsappNumber}?text=${encodeURIComponent(msg)}`,
@@ -176,16 +197,19 @@ export default function BulkOrderSection() {
       className="py-14 sm:py-20 bg-[#F4F9FB] border-y border-[#D7E6EC]"
     >
       <div className="max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        {/* Clean Minimal Heading */}
+        {/* Heading */}
         <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#0B8F2E]">
-            <Building2 className="w-3.5 h-3.5" />
-            Institutional Supply • 10+ Kits
+          <p className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#CBE0D1] text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0B8F2E] shadow-2xs">
+            <Palette className="w-3.5 h-3.5" />
+            Corporate &amp; Institutional Inquiry • 10+ Kits
           </p>
-          <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#112233] mt-1.5 font-display leading-tight">
-            Bulk &amp; Corporate Orders —{" "}
-            <span className="text-[#0B8F2E]">GST Wholesale Rates</span>
+          <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#112233] mt-2.5 font-display leading-tight">
+            Corporate &amp; <span className="text-[#0B8F2E]">Custom Branding</span> Kits
           </h2>
+          <p className="text-xs sm:text-sm text-slate-600 mt-2">
+            Add your company logo &amp; contact details on the GENMED® First-Aid Kit lid for
+            employees, clinics, fleets, schools, events &amp; CSR gifting.
+          </p>
         </div>
 
         {/* Sleek Top Horizontal Tier Switcher */}
@@ -220,35 +244,37 @@ export default function BulkOrderSection() {
 
         {/* Unified Editorial Split Card */}
         <div className="rounded-3xl bg-white border border-[#D7E6EC] shadow-[0_24px_60px_rgba(17,34,51,0.08)] overflow-hidden grid lg:grid-cols-12">
-          {/* LEFT: Bold GenMed Green Summary Panel */}
+          {/* LEFT: Bold GenMed Green Branding Showcase Panel */}
           <div className="lg:col-span-5 bg-gradient-to-br from-[#0B8F2E] via-[#0A7F29] to-[#086320] text-white p-6 sm:p-8 flex flex-col justify-between gap-7 relative overflow-hidden">
             <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl" />
             <div className="pointer-events-none absolute -bottom-20 -left-16 w-52 h-52 rounded-full bg-black/15 blur-2xl" />
 
             <div className="relative z-10 space-y-6">
-              {/* Kit Snapshot */}
+              {/* Custom Branded Kit Preview Card */}
               <div className="flex items-center gap-3.5">
                 <img
                   src="/images/genmed-hero.jpg"
-                  alt="GENMED First-Aid Kit"
+                  alt="GENMED Custom Branded Corporate First-Aid Kit"
                   className="w-16 h-16 rounded-2xl object-cover bg-white p-1 shadow-md shrink-0"
                 />
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#FEF08A]">
-                    <BadgeCheck className="w-3.5 h-3.5 shrink-0" />
-                    ISO 9001:2015
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    Your Logo On Lid
                   </span>
                   <h3 className="text-base sm:text-lg font-black font-display leading-snug">
-                    {PRODUCT.name}
+                    Custom Branded Box
                   </h3>
-                  <p className="text-[11px] text-[#DCFCE7]">HSN {PRODUCT.hsn} • GST Ready</p>
+                  <p className="text-[11px] text-[#DCFCE7]">
+                    ISO 9001:2015 • HSN {PRODUCT.hsn}
+                  </p>
                 </div>
               </div>
 
-              {/* Dynamic Wholesale Readout */}
+              {/* Dynamic Wholesale Estimate */}
               <div className="pt-5 border-t border-white/20 space-y-1.5 tabular-nums">
                 <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#DCFCE7]">
-                  Estimated Wholesale Rate ({estimate.safeQty} Kits)
+                  Est. Wholesale Rate ({estimate.safeQty} Kits)
                 </p>
                 <div className="flex items-baseline gap-2.5 flex-wrap">
                   <span className="text-4xl sm:text-[42px] font-black font-display leading-none">
@@ -264,39 +290,47 @@ export default function BulkOrderSection() {
                   <strong className="text-white font-extrabold">
                     ₹{estimate.estTotal.toLocaleString("en-IN")}
                   </strong>{" "}
-                  • Extra savings ~₹{estimate.estSavings.toLocaleString("en-IN")}
+                  • Save ~₹{estimate.estSavings.toLocaleString("en-IN")}
                 </p>
               </div>
 
-              {/* 3 Clean Hairline Perks */}
-              <div className="space-y-3 pt-2 text-xs text-white/95">
+              {/* Branding & B2B Highlights */}
+              <div className="space-y-3 pt-1 text-xs text-white/95">
+                <div className="flex items-center gap-2.5">
+                  <Palette className="w-4 h-4 text-[#FEF08A] shrink-0" />
+                  <span>Custom company logo, name &amp; helpline printed on lid</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Gift className="w-4 h-4 text-[#FEF08A] shrink-0" />
+                  <span>Ideal for corporate gifting, CSR, fleets &amp; dealer kits</span>
+                </div>
                 <div className="flex items-center gap-2.5">
                   <FileText className="w-4 h-4 text-[#FEF08A] shrink-0" />
-                  <span>Proper GST input invoice on every bulk order</span>
+                  <span>Formal GST tax invoice (HSN {PRODUCT.hsn})</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Truck className="w-4 h-4 text-[#FEF08A] shrink-0" />
-                  <span>Tracked pan-India freight &amp; priority dispatch</span>
+                  <span>Tracked pan-India freight &amp; multi-branch delivery</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Clock className="w-4 h-4 text-[#FEF08A] shrink-0" />
-                  <span>Formal email quotation within 2 business hours</span>
+                  <span>Mockup &amp; formal email quote within 2 business hrs</span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom WhatsApp Quick Link */}
+            {/* WhatsApp Direct Inquiry */}
             <button
               type="button"
               onClick={handleWhatsAppBulk}
               className="relative z-10 w-full py-3 px-4 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <WhatsAppIcon className="w-4 h-4" />
-              <span>Prefer Instant Chat? WhatsApp B2B Desk</span>
+              <span>Share Logo / Inquire on WhatsApp</span>
             </button>
           </div>
 
-          {/* RIGHT: Clean Airy Form */}
+          {/* RIGHT: Clean Corporate & Custom Branding Inquiry Form */}
           <div className="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-center">
             {submittedInfo ? (
               <div className="text-center py-8 space-y-5">
@@ -305,7 +339,7 @@ export default function BulkOrderSection() {
                 </div>
                 <div>
                   <h3 className="text-2xl font-black text-[#112233] font-display">
-                    Quote Request Received
+                    Inquiry Received!
                   </h3>
                   <div className="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F4F9FB] border border-[#D7E6EC] text-xs sm:text-sm">
                     <span className="text-slate-500">Ref:</span>
@@ -335,7 +369,7 @@ export default function BulkOrderSection() {
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0B8F2E] hover:bg-[#087023] text-white font-extrabold text-sm transition-colors cursor-pointer"
                   >
                     <WhatsAppIcon className="w-4 h-4" />
-                    Fast-Track on WhatsApp
+                    Send Logo on WhatsApp
                   </button>
                   <button
                     onClick={() => {
@@ -350,13 +384,19 @@ export default function BulkOrderSection() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="mb-1">
-                  <h3 className="text-lg sm:text-xl font-black text-[#112233] font-display">
-                    Get Your Bulk Quote
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Share basic details below — we&apos;ll email your formal GST quotation.
-                  </p>
+                <div className="flex flex-wrap items-start justify-between gap-2 mb-1">
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-black text-[#112233] font-display">
+                      Corporate &amp; Branding Inquiry
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Tell us your kit count &amp; branding preference — we&apos;ll send your quote.
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#0B8F2E] bg-[#EAF7EE] px-2.5 py-1 rounded-full shrink-0">
+                    <BadgeCheck className="w-3.5 h-3.5" />
+                    2 hr reply
+                  </span>
                 </div>
 
                 {error && (
@@ -366,16 +406,45 @@ export default function BulkOrderSection() {
                   </div>
                 )}
 
+                {/* Branding Option Selector */}
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1.5">
+                    Select Branding Option *
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {BRANDING_OPTIONS.map((opt) => {
+                      const active = form.brandingOption === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setForm({ ...form, brandingOption: opt.id })}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            active
+                              ? "border-[#0B8F2E] bg-[#EAF7EE] ring-1 ring-[#0B8F2E]"
+                              : "border-slate-200 bg-[#F8FBFC] hover:border-[#0B8F2E]/50"
+                          }`}
+                        >
+                          <p className="text-[11.5px] font-extrabold text-[#112233] leading-tight">
+                            {opt.label}
+                          </p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">{opt.desc}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* Row 1: Org Name + Type */}
                 <div className="grid sm:grid-cols-2 gap-3.5">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Organization / Company *
+                      Company / Organization *
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. City Care Hospital"
+                      placeholder="e.g. Apex Motors Pvt. Ltd."
                       value={form.companyName}
                       onChange={(e) => setForm({ ...form, companyName: e.target.value })}
                       className={fieldCls}
@@ -383,7 +452,7 @@ export default function BulkOrderSection() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Type *
+                      Organization Type *
                     </label>
                     <select
                       value={form.organizationType}
@@ -399,7 +468,7 @@ export default function BulkOrderSection() {
                   </div>
                 </div>
 
-                {/* Row 2: Qty + Contact Name */}
+                {/* Row 2: Qty + Contact Person */}
                 <div className="grid sm:grid-cols-2 gap-3.5">
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 mb-1">
@@ -451,12 +520,12 @@ export default function BulkOrderSection() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Email Address *
+                      Official Email Address *
                     </label>
                     <input
                       type="email"
                       required
-                      placeholder="purchase@company.com"
+                      placeholder="branding@company.com"
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
                       className={fieldCls}
@@ -505,7 +574,7 @@ export default function BulkOrderSection() {
                       className={`w-4 h-4 transition-transform ${showExtras ? "rotate-180" : ""}`}
                     />
                     <span>
-                      {showExtras ? "Hide" : "+ Add"} GSTIN, Delivery Date &amp; Notes (Optional)
+                      {showExtras ? "Hide" : "+ Add"} GSTIN, Delivery Date &amp; Branding Notes
                     </span>
                   </button>
 
@@ -540,11 +609,11 @@ export default function BulkOrderSection() {
                       </div>
                       <div>
                         <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                          Custom Branding / Notes
+                          Logo / Sticker / Multi-Branch Notes
                         </label>
                         <textarea
                           rows={2}
-                          placeholder="Custom sticker logo, multi-branch shipping, etc."
+                          placeholder="Mention logo text, custom phone number to print, or event date..."
                           value={form.notes}
                           onChange={(e) => setForm({ ...form, notes: e.target.value })}
                           className={`${fieldCls} resize-none`}
@@ -563,12 +632,12 @@ export default function BulkOrderSection() {
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Sending Quote Request...</span>
+                      <span>Sending Inquiry...</span>
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      <span>Send Bulk Quote Request</span>
+                      <span>Submit Branding Inquiry</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}

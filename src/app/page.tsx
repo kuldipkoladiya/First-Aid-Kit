@@ -1157,75 +1157,53 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* === Built for Every Environment (Real Lifestyle Photo) === */}
+        {/* === Built for Every Environment === */}
         <section className="py-12 sm:py-20 bg-white border-y border-[#D7E6EC]">
-          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-              <div>
-                <p className="text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#0B8F2E]">
-                  Everyday Protection
-                </p>
-                <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#112233] mt-1 font-display">
-                  Keep One Wherever Life Happens
-                </h2>
-              </div>
-              <div className="grid sm:grid-cols-2 gap-3.5 sm:gap-4">
-                {[
-                  {
-                    icon: HomeIcon,
-                    title: "Home & Family Kitchen",
-                    desc: "Instant access to Baclon, Povizeal, Tulsi Bandage & cotton wool for daily family care.",
-                  },
-                  {
-                    icon: Car,
-                    title: "Cars, Bikes & Fleets",
-                    desc: "Compact transparent hard-shell box stays sealed & dust-free in gloveboxes and boots.",
-                  },
-                  {
-                    icon: Compass,
-                    title: "Travel & Outdoor Trips",
-                    desc: "Carry Medirest pain relief gel & blue crepe roll on every highway drive or trek.",
-                  },
-                  {
-                    icon: Briefcase,
-                    title: "Shops, Offices & Schools",
-                    desc: "Professional GENMED® ISO-certified kit ideal for staff safety & compliance.",
-                  },
-                ].map((card) => (
-                  <div
-                    key={card.title}
-                    className="p-4 sm:p-5 rounded-2xl bg-[#F4F9FB] border border-[#D7E6EC] space-y-2"
-                  >
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#D7E6EC] text-[#0B8F2E] flex items-center justify-center">
-                      <card.icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </div>
-                    <h3 className="font-extrabold text-[#112233] text-sm sm:text-base">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{card.desc}</p>
-                  </div>
-                ))}
-              </div>
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+            <div className="text-center max-w-2xl mx-auto">
+              <p className="text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#0B8F2E]">
+                Everyday Protection
+              </p>
+              <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#112233] mt-1 font-display">
+                Keep One Wherever Life Happens
+              </h2>
             </div>
-            <div className="lg:col-span-5">
-              <div className="relative rounded-2xl overflow-hidden border border-[#D7E6EC] shadow-md bg-white">
-                <img
-                  src="/images/genmed-lifestyle.jpg"
-                  alt="GENMED First-Aid Kit on a home countertop"
-                  className="w-full h-full object-cover aspect-[4/3] sm:aspect-[5/4]"
-                />
-                <div className="p-3.5 sm:p-4 bg-[#112233] text-white flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs sm:text-sm font-extrabold">Clear Snap-Lock Visibility</p>
-                    <p className="text-[11px] text-slate-300">
-                      Check stock &amp; expiry dates without even opening the lid.
-                    </p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {[
+                {
+                  icon: HomeIcon,
+                  title: "Home & Family Kitchen",
+                  desc: "Instant access to Baclon, Povizeal, Tulsi Bandage & cotton wool for daily family care.",
+                },
+                {
+                  icon: Car,
+                  title: "Cars, Bikes & Fleets",
+                  desc: "Compact transparent hard-shell box stays sealed & dust-free in gloveboxes and boots.",
+                },
+                {
+                  icon: Compass,
+                  title: "Travel & Outdoor Trips",
+                  desc: "Carry Medirest pain relief gel & blue crepe roll on every highway drive or trek.",
+                },
+                {
+                  icon: Briefcase,
+                  title: "Shops, Offices & Schools",
+                  desc: "Professional GENMED® ISO-certified kit ideal for staff safety & compliance.",
+                },
+              ].map((card) => (
+                <div
+                  key={card.title}
+                  className="p-5 sm:p-6 rounded-2xl bg-[#F4F9FB] border border-[#D7E6EC] hover:border-[#0B8F2E]/50 transition-colors space-y-3"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-white border border-[#D7E6EC] text-[#0B8F2E] flex items-center justify-center shadow-2xs">
+                    <card.icon className="w-5 h-5" />
                   </div>
-                  <span className="shrink-0 px-2.5 py-1 rounded-md bg-[#0B8F2E] text-[10px] font-extrabold uppercase">
-                    GENMED®
-                  </span>
+                  <h3 className="font-extrabold text-[#112233] text-sm sm:text-base">
+                    {card.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{card.desc}</p>
                 </div>
-              </div>
+              ))}
             </div>
           </div>
         </section>
