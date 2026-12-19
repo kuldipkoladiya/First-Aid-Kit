@@ -187,7 +187,19 @@ export function getCustomerOrderHtml(order: OrderEmailData): string {
           <div style="font-size:13px;color:#64748b;">🚚 Expected Delivery</div>
           <div style="font-size:17px;font-weight:700;color:#0f766e;margin-top:2px;">${escapeHtml(PRODUCT.deliveryTimeline)}</div>
         </div>
-        <p style="font-size:13px;color:#64748b;text-align:center;margin-top:24px;">
+        <div style="text-align:center;margin-top:22px;padding:16px;background:#f4f9fb;border-radius:10px;border:1px solid #d7e6ec;">
+          <p style="margin:0 0 10px;font-size:13px;color:#112233;font-weight:700;">Thank you for choosing GENMED! Share your feedback:</p>
+          <p style="margin:0 0 10px;">
+            <a href="${PRODUCT.googleReviewUrl}" target="_blank" style="display:inline-block;padding:8px 14px;background:#0b8f2e;color:#ffffff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:700;">⭐ Leave a Google 5★ Review</a>
+          </p>
+          <p style="margin:0;font-size:12px;color:#475569;">
+            Follow us:
+            <a href="${PRODUCT.instagramUrl}" target="_blank" style="color:#be185d;font-weight:700;text-decoration:none;">Instagram</a>
+            &nbsp;|&nbsp;
+            <a href="${PRODUCT.facebookUrl}" target="_blank" style="color:#1d4ed8;font-weight:700;text-decoration:none;">Facebook</a>
+          </p>
+        </div>
+        <p style="font-size:13px;color:#64748b;text-align:center;margin-top:18px;">
           Need help? Reply to this email or WhatsApp us at <strong>${escapeHtml(PRODUCT.supportPhone)}</strong>
         </p>
       </div>

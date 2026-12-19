@@ -46,7 +46,7 @@ import {
   QTY_TIERS,
   type KitCategory,
 } from "@/lib/product";
-import { BrandLogo, WhatsAppIcon } from "@/components/Icons";
+import { BrandLogo, FacebookIcon, GoogleIcon, InstagramIcon, WhatsAppIcon } from "@/components/Icons";
 import OrderModal, { type OrderSuccessDetails } from "@/components/OrderModal";
 import BulkOrderSection from "@/components/BulkOrderSection";
 
@@ -1261,6 +1261,49 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* Leave a Google Review + Social Bar */}
+            <div className="mb-6 bg-white border border-[#CBE0D1] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
+              <div className="text-center sm:text-left">
+                <p className="text-sm font-extrabold text-[#112233]">
+                  Love your GENMED® Kit? Share your feedback!
+                </p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Leave a Google 5★ review &amp; stay connected for offers and updates.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
+                <a
+                  href={PRODUCT.googleReviewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B8F2E] hover:bg-[#087023] text-white text-xs font-extrabold shadow-xs transition-colors"
+                >
+                  <span className="w-4 h-4 rounded-full bg-white inline-flex items-center justify-center shrink-0">
+                    <GoogleIcon className="w-3 h-3" />
+                  </span>
+                  <span>Google 5★ Review</span>
+                </a>
+                <a
+                  href={PRODUCT.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FDF2F8] border border-[#FBCFE8] text-[#BE185D] hover:bg-[#FCE7F3] text-xs font-bold transition-colors"
+                >
+                  <InstagramIcon className="w-3.5 h-3.5" />
+                  <span>Instagram</span>
+                </a>
+                <a
+                  href={PRODUCT.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] hover:bg-[#DBEAFE] text-xs font-bold transition-colors"
+                >
+                  <FacebookIcon className="w-3.5 h-3.5" />
+                  <span>Facebook</span>
+                </a>
+              </div>
+            </div>
+
             <div className="grid md:grid-cols-3 gap-4 sm:gap-5">
               {REVIEWS.map((r) => (
                 <div
@@ -1430,12 +1473,38 @@ export default function HomePage() {
               complete First-Aid Kits across India.
             </p>
             <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold">
-              <span className="px-2 py-0.5 rounded bg-white/10 text-slate-200">
-                FB: {PRODUCT.socialFacebook}
-              </span>
-              <span className="px-2 py-0.5 rounded bg-white/10 text-slate-200">
-                IG: {PRODUCT.socialInstagram}
-              </span>
+              <a
+                href={PRODUCT.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#1877F2] text-white transition-colors"
+                aria-label="Follow GENMED on Facebook"
+              >
+                <FacebookIcon className="w-3.5 h-3.5" />
+                <span>Facebook</span>
+              </a>
+              <a
+                href={PRODUCT.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#E1306C] text-white transition-colors"
+                aria-label="Follow GENMED on Instagram"
+              >
+                <InstagramIcon className="w-3.5 h-3.5" />
+                <span>Instagram</span>
+              </a>
+              <a
+                href={PRODUCT.googleReviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-[#0B8F2E] text-white transition-colors"
+                aria-label="Leave a Google 5-star review for GENMED"
+              >
+                <span className="w-4 h-4 rounded-full bg-white inline-flex items-center justify-center shrink-0">
+                  <GoogleIcon className="w-3 h-3" />
+                </span>
+                <span>Google Review</span>
+              </a>
             </div>
           </div>
           <div className="space-y-2 text-sm">
@@ -1661,6 +1730,42 @@ export default function HomePage() {
                   >
                     Done
                   </button>
+                </div>
+
+                {/* Review & Social Follow Strip */}
+                <div className="pt-3 border-t border-slate-100 space-y-2">
+                  <p className="text-[11px] font-semibold text-slate-500">
+                    Thank you for choosing GENMED®! Stay connected:
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold">
+                    <a
+                      href={PRODUCT.googleReviewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EAF7EE] text-[#0B8F2E] hover:bg-[#DCFCE7] transition-colors"
+                    >
+                      <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>Google Review</span>
+                    </a>
+                    <a
+                      href={PRODUCT.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FDF2F8] text-[#BE185D] hover:bg-[#FCE7F3] transition-colors"
+                    >
+                      <InstagramIcon className="w-3 h-3" />
+                      <span>Instagram</span>
+                    </a>
+                    <a
+                      href={PRODUCT.facebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] transition-colors"
+                    >
+                      <FacebookIcon className="w-3 h-3" />
+                      <span>Facebook</span>
+                    </a>
+                  </div>
                 </div>
               </div>
             </motion.div>

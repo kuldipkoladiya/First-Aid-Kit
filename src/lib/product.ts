@@ -9,6 +9,9 @@ export const PRODUCT = {
   website: "www.genmed.in",
   socialFacebook: "/genmedshoppes",
   socialInstagram: "/genmed.in",
+  facebookUrl: "https://www.facebook.com/genmedshoppes/",
+  instagramUrl: "https://www.instagram.com/genmed.in/",
+  googleReviewUrl: "https://g.page/r/CXb_P11b2M8PEB0/review",
   sku: "GM-FAK-01",
   hsn: "30065000",
   mrp: 450,
@@ -19,8 +22,8 @@ export const PRODUCT = {
   bulkThreshold: 10,
   businessName: "GENMED Shoppes Pvt. Ltd.",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@genmed.in",
-  supportPhone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+91 93283 67303",
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919328367303",
+  supportPhone: process.env.NEXT_PUBLIC_SUPPORT_PHONE || "+91 84693 87000",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918469387000",
   deliveryTimeline: "3–5 business days across India",
 } as const;
 
