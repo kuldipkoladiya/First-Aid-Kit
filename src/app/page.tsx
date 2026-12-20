@@ -543,8 +543,10 @@ export default function HomePage() {
                   </h1>
 
                   <p className="text-[13.5px] sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                    10 essential pharmacy-grade items inside a clear snap-lock box — ready for{" "}
-                    <strong className="text-[#112233]">cuts, burns, sprains &amp; travel</strong>.
+                    10 essential pharmacy-grade items inside a clear snap-lock box —{" "}
+                    <strong className="text-[#112233]">
+                      Ready For Uttarayan, Home, Office, Car, Travel, Warehouse, Textile Unit, Industry, Construction Site Etc...
+                    </strong>
                   </p>
                 </div>
 
