@@ -198,9 +198,9 @@ function emailShell(params: {
                         ${escapeHtml(params.subtitle)}
                       </p>
                     </td>
-                    <td align="right" valign="top" style="width:92px;">
-                      <div style="display:inline-block;background:#ffffff;padding:6px 10px;border-radius:8px;font-weight:900;font-size:13px;letter-spacing:-0.4px;color:#0b8f2e;">
-                        <span style="color:#d61f26;">GEN</span>MED<span style="font-size:9px;vertical-align:top;">®</span>
+                    <td align="right" valign="top" style="width:126px;">
+                      <div style="display:inline-block;background:#ffffff;padding:6px 10px;border-radius:10px;">
+                        <img src="${(process.env.NEXT_PUBLIC_SITE_URL || "https://firstaidkit.genmed.in").replace(/\/$/, "")}/images/genmed-logo.png" alt="GENMED®" width="104" style="display:block;width:104px;height:auto;border:0;" />
                       </div>
                     </td>
                   </tr>

@@ -1369,6 +1369,72 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* === Real-Life First-Aid Scenarios Showcase === */}
+        <section className="py-12 sm:py-18 bg-gradient-to-b from-[#F4F9FB] to-white border-b border-[#D7E6EC]">
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-8">
+            <div className="text-center max-w-2xl mx-auto">
+              <p className="text-[10.5px] sm:text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#0B8F2E]">
+                Built For Every Emergency
+              </p>
+              <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#112233] mt-1 font-display">
+                Preparedness Across Work, Home &amp; Festivals
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-2">
+                From construction sites and textile units to kitchen cuts, car travel, and Uttarayan kite flying — keep immediate care within arm&apos;s reach.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {[
+                {
+                  src: "/images/usecases/construction-industrial.jpg",
+                  alt: "First Aid Kit for Construction Sites and Industrial Workplaces",
+                  label: "Construction & Industry",
+                },
+                {
+                  src: "/images/usecases/office-factory-textile.jpg",
+                  alt: "First Aid Kit for Office, Factory and Textile Unit",
+                  label: "Office, Factory & Textile",
+                },
+                {
+                  src: "/images/usecases/home-travel.jpg",
+                  alt: "First Aid Kit for Home and Travel Safety",
+                  label: "Home & Car Travel",
+                },
+                {
+                  src: "/images/usecases/uttarayan-special.jpg",
+                  alt: "Uttarayan Special First Aid Kit for Kite Flying Safety",
+                  label: "Uttarayan Special",
+                },
+              ].map((poster) => (
+                <div
+                  key={poster.label}
+                  className="group rounded-2xl bg-white border border-[#D7E6EC] hover:border-[#0B8F2E]/70 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col"
+                >
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-slate-50">
+                    <img
+                      src={poster.src}
+                      alt={poster.alt}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex justify-center">
+              <button
+                onClick={() => openCheckout(qty)}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0B8F2E] hover:bg-[#087324] text-white font-bold text-sm shadow-lg shadow-[#0B8F2E]/20 transition-all cursor-pointer"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Order GENMED® First-Aid Kit — ₹{PRODUCT.unitPriceOnline}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </section>
+
         {/* === Verified Reviews === */}
         <section id="reviews" className="py-12 sm:py-20 bg-[#F4F9FB]">
           <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">

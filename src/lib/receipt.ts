@@ -1,5 +1,10 @@
 import jsPDF from "jspdf";
 import { PRODUCT, type PriceBreakdown } from "./product";
+import {
+  GENMED_LABEL_LOGO_DATA_URL,
+  GENMED_LABEL_LOGO_H,
+  GENMED_LABEL_LOGO_W,
+} from "./label-logo";
 
 export interface CustomerForm {
   name: string;
@@ -37,21 +42,19 @@ export function buildReceiptDoc(params: ReceiptParams): jsPDF {
   doc.setFillColor(...genmedGreen);
   doc.rect(0, 45, 210, 3, "F");
 
-  // GENMED green cross emblem
-  doc.setFillColor(...genmedGreen);
-  doc.roundedRect(20, 14, 14, 14, 2, 2, "F");
+  // Official GENMED® logo inside crisp white rounded header card
+  const logoH = 22;
+  const logoW = logoH * (GENMED_LABEL_LOGO_W / GENMED_LABEL_LOGO_H);
   doc.setFillColor(255, 255, 255);
-  doc.rect(25.5, 17, 3, 8, "F");
-  doc.rect(23, 19.5, 8, 3, "F");
-
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(20);
-  doc.text("GENMED", 38, 22);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(226, 232, 240);
-  doc.text("Shoppes Pvt. Ltd. | ISO 9001:2015 Certified", 38, 28);
+  doc.roundedRect(18, 9.5, logoW + 8, logoH + 6, 2.5, 2.5, "F");
+  try {
+    doc.addImage(GENMED_LABEL_LOGO_DATA_URL, "PNG", 22, 12.5, logoW, logoH);
+  } catch {
+    doc.setTextColor(...ink);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text("GENMED", 24, 24);
+  }
 
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");

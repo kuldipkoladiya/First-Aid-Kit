@@ -25,12 +25,13 @@ export interface ShippingLabelParams {
   dateStr?: string;
 }
 
-const RETURN_ADDRESS_TEXT =
+const RETURN_ADDRESS_BASE =
   "7015, 7th Floor, Bellagio Textile Market, Nr. Rajmahal AC Mall, Sitanagar Char Rasta, Punagam, Surat-395010. (Gujarat).";
 
 /**
  * Builds a print-ready A6 (105 × 148 mm / ~4×6 in) courier shipping label PDF
- * featuring the GENMED® logo, no barcode, no amount/total, and the Surat return address.
+ * featuring the GENMED® logo, large recipient name/address, no barcode,
+ * no amount/total, and the Surat return address with inline phone & footer contact.
  */
 export function buildShippingLabelDoc(params: ShippingLabelParams): jsPDF {
   const { orderId, paymentId, paymentStatus = "PREPAID", customer, pricing } = params;
@@ -43,43 +44,38 @@ export function buildShippingLabelDoc(params: ShippingLabelParams): jsPDF {
       year: "numeric",
     });
 
-  // A6 thermal label size (105mm × 148mm)
+  // A6 thermal label size (105mm × 148mm) — full-fill layout with minimal 2mm safe margin
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a6" });
 
   const pageW = 105;
-  const boxX = 4;
-  const boxW = pageW - boxX * 2; // 97mm
+  const boxX = 2;
+  const boxY = 2;
+  const boxW = pageW - boxX * 2; // 101mm
+  const boxH = 144; // y: 2 -> 146mm (fills full 148mm A6 height)
   const black: [number, number, number] = [0, 0, 0];
-  const dark: [number, number, number] = [30, 41, 59];
-  const muted: [number, number, number] = [90, 100, 115];
+  const dark: [number, number, number] = [20, 30, 45];
+  const muted: [number, number, number] = [80, 90, 105];
   const lightFill: [number, number, number] = [243, 246, 249];
 
-  // Outer dashed scissor-cut guide
-  doc.setDrawColor(175, 180, 190);
-  doc.setLineWidth(0.25);
-  doc.setLineDashPattern([1.5, 1.5], 0);
-  doc.rect(2, 2, pageW - 4, 144);
-  doc.setLineDashPattern([], 0);
-
-  // Main solid black label frame (y = 4 to 142 -> height = 138mm)
+  // Main solid black label frame (y = 2 to 146)
   doc.setDrawColor(...black);
   doc.setLineWidth(0.65);
-  doc.rect(boxX, 4, boxW, 138);
+  doc.rect(boxX, boxY, boxW, boxH);
 
-  // === 1. TOP HEADER BAR WITH OFFICIAL GENMED® LOGO (y: 4 -> 20, height: 16mm) ===
+  // === 1. TOP HEADER BAR WITH OFFICIAL GENMED® LOGO (y: 2 -> 20, height: 18mm) ===
   doc.setFillColor(255, 255, 255);
-  doc.rect(boxX + 0.3, 4.3, boxW - 0.6, 15.4, "F");
+  doc.rect(boxX + 0.3, boxY + 0.3, boxW - 0.6, 17.4, "F");
 
   // Render crisp GENMED® logo on the left
-  const logoH = 12.6;
+  const logoH = 13.8;
   const logoW = logoH * (GENMED_LABEL_LOGO_W / GENMED_LABEL_LOGO_H);
   try {
-    doc.addImage(GENMED_LABEL_LOGO_DATA_URL, "PNG", boxX + 2.8, 5.7, logoW, logoH);
+    doc.addImage(GENMED_LABEL_LOGO_DATA_URL, "PNG", boxX + 2.8, boxY + 2.1, logoW, logoH);
   } catch {
     doc.setTextColor(...black);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
-    doc.text("GENMED", boxX + 3.5, 13);
+    doc.setFontSize(13);
+    doc.text("GENMED", boxX + 3.5, boxY + 10);
   }
 
   // Solid black PREPAID / COD badge on the right
@@ -87,212 +83,206 @@ export function buildShippingLabelDoc(params: ShippingLabelParams): jsPDF {
     paymentStatus.toUpperCase().includes("PREPAID") ||
     paymentStatus.toUpperCase().includes("PAID");
   doc.setFillColor(0, 0, 0);
-  doc.roundedRect(boxX + boxW - 27, 6.8, 24, 10, 1.2, 1.2, "F");
+  doc.roundedRect(boxX + boxW - 28, boxY + 3.5, 25, 11, 1.2, 1.2, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
-  doc.text(isPrepaid ? "PREPAID" : "COD", boxX + boxW - 15, 12.9, { align: "center" });
+  doc.setFontSize(10);
+  doc.text(isPrepaid ? "PREPAID" : "COD", boxX + boxW - 15.5, boxY + 10.3, { align: "center" });
 
   // Strong header bottom divider
   doc.setDrawColor(...black);
   doc.setLineWidth(0.6);
   doc.line(boxX, 20, boxX + boxW, 20);
 
-  // === 2. ORDER DETAILS + PINCODE SORTING BAND (y: 20 -> 39, height: 19mm) ===
+  // === 2. ORDER DETAILS + PINCODE SORTING BAND (y: 20 -> 40, height: 20mm) ===
   let y = 20;
   doc.setLineWidth(0.45);
-  doc.line(boxX, y + 19, boxX + boxW, y + 19);
+  doc.line(boxX, y + 20, boxX + boxW, y + 20);
 
-  // Left (63mm): Clean Order ID, Date & Dispatch Info
+  // Left (65mm): Clean Order ID, Date & Dispatch Info
+  const splitX = boxX + 65;
   doc.setFillColor(...lightFill);
-  doc.rect(boxX + 0.3, y + 0.3, 62.4, 4.6, "F");
+  doc.rect(boxX + 0.3, y + 0.3, 64.4, 4.8, "F");
   doc.setTextColor(...black);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(6);
-  doc.text("ORDER / DISPATCH DETAILS", boxX + 3.5, y + 3.6);
+  doc.setFontSize(6.2);
+  doc.text("ORDER / DISPATCH DETAILS", boxX + 3.2, y + 3.7);
 
   doc.setTextColor(...black);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.2);
-  doc.text(orderId, boxX + 3.5, y + 10.2);
+  doc.setFontSize(9.8);
+  doc.text(orderId, boxX + 3.2, y + 10.5);
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
+  doc.setFontSize(7.4);
   doc.setTextColor(...dark);
-  doc.text(`Order Date: ${dateLabel}`, boxX + 3.5, y + 14.3);
-  doc.setFontSize(6.4);
+  doc.text(`Order Date: ${dateLabel}`, boxX + 3.2, y + 14.7);
+  doc.setFontSize(6.8);
   doc.setTextColor(...muted);
   doc.text(
     paymentId ? `TXN: ${paymentId}` : "Dispatch: Surface / Air  |  Standard Parcel",
-    boxX + 3.5,
-    y + 17.7
+    boxX + 3.2,
+    y + 18.2
   );
 
   // Vertical divider
-  doc.line(boxX + 63, y, boxX + 63, y + 19);
+  doc.line(splitX, y, splitX, y + 20);
 
-  // Right (34mm): Pincode Sort Box
-  const pinCenterX = boxX + 63 + (boxW - 63) / 2;
+  // Right (36mm): Pincode Sort Box
+  const pinCenterX = splitX + (boxX + boxW - splitX) / 2;
   doc.setFillColor(...lightFill);
-  doc.rect(boxX + 63.3, y + 0.3, boxW - 63.6, 4.6, "F");
+  doc.rect(splitX + 0.3, y + 0.3, boxX + boxW - splitX - 0.6, 4.8, "F");
   doc.setTextColor(...black);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(6);
-  doc.text("DELIVERY PINCODE", pinCenterX, y + 3.6, { align: "center" });
+  doc.setFontSize(6.2);
+  doc.text("DELIVERY PINCODE", pinCenterX, y + 3.7, { align: "center" });
 
-  doc.setFontSize(14);
-  doc.text(String(customer.pincode || "------"), pinCenterX, y + 11.8, { align: "center" });
+  doc.setFontSize(16);
+  doc.text(String(customer.pincode || "------"), pinCenterX, y + 12.6, { align: "center" });
 
-  doc.setFontSize(6.5);
+  doc.setFontSize(6.8);
   doc.setTextColor(...dark);
-  doc.text(String(customer.state || "INDIA").slice(0, 18).toUpperCase(), pinCenterX, y + 17, {
+  doc.text(String(customer.state || "INDIA").slice(0, 18).toUpperCase(), pinCenterX, y + 17.8, {
     align: "center",
   });
 
-  // === 3. DELIVER TO / CUSTOMER ADDRESS (y: 39 -> 76, height: 37mm) ===
-  y = 39;
+  // === 3. DELIVER TO / CUSTOMER ADDRESS — LARGE, BOLD & ZERO BLANK GAP (y: 40 -> 86, height: 46mm) ===
+  y = 40;
   doc.setFillColor(...lightFill);
   doc.rect(boxX + 0.3, y + 0.2, boxW - 0.6, 5.4, "F");
   doc.setTextColor(...black);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.2);
-  doc.text("SHIP TO / DELIVER TO:", boxX + 3.5, y + 4);
+  doc.setFontSize(7.4);
+  doc.text("SHIP TO / DELIVER TO:", boxX + 3.2, y + 4);
   if (isPrepaid) {
-    doc.setFontSize(6.4);
+    doc.setFontSize(6.6);
     doc.setTextColor(...muted);
-    doc.text("DO NOT COLLECT CASH", boxX + boxW - 3.5, y + 4, { align: "right" });
+    doc.text("DO NOT COLLECT CASH", boxX + boxW - 3.2, y + 4, { align: "right" });
   }
 
-  // Customer Name
+  // Customer Name (Big & Bold)
+  const customerName = String(customer.name || "Customer").slice(0, 34).toUpperCase();
   doc.setTextColor(...black);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11.5);
-  doc.text(String(customer.name || "Customer").slice(0, 32).toUpperCase(), boxX + 3.5, y + 11.2);
+  doc.setFontSize(customerName.length > 24 ? 14 : 16.5);
+  doc.text(customerName, boxX + 3.2, y + 13);
 
-  // Full Address
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
+  // Full Address (Big & Easy to Read, dynamically followed by MOB with no blank gap)
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
   doc.setTextColor(...dark);
   const fullAddr = `${customer.address || ""},\n${customer.city || ""}, ${customer.state || ""} - ${customer.pincode || ""}`;
-  const addrLines = doc.splitTextToSize(fullAddr, boxW - 7);
-  doc.text(addrLines.slice(0, 4), boxX + 3.5, y + 16.2);
+  const addrLines = doc.splitTextToSize(fullAddr, boxW - 6.4).slice(0, 4);
+  const addrStartY = y + 20;
+  doc.text(addrLines, boxX + 3.2, addrStartY, { lineHeightFactor: 1.3 });
 
-  // Mobile strip
+  // Mobile strip positioned cleanly right after the last address line
+  const lineStepMm = 12 * 0.352778 * 1.3; // ~5.5mm per line
+  const mobY = Math.min(y + 42.5, addrStartY + addrLines.length * lineStepMm + 2.5);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
+  doc.setFontSize(12.5);
   doc.setTextColor(...black);
-  doc.text(`MOB: +91 ${customer.mobile || ""}`, boxX + 3.5, y + 34.2);
+  doc.text(`MOB: +91 ${customer.mobile || ""}`, boxX + 3.2, mobY);
 
-  y = 76;
+  y = 86;
   doc.setDrawColor(...black);
   doc.setLineWidth(0.45);
   doc.line(boxX, y, boxX + boxW, y);
 
-  // === 4. PARCEL META STRIP (y: 76 -> 87, height: 11mm) ===
+  // === 4. PARCEL META STRIP (y: 86 -> 98, height: 12mm) ===
   const approxWeightKg = (Math.max(1, pricing.qty) * 0.45).toFixed(2);
   const colW = boxW / 3;
-  doc.line(boxX + colW, y, boxX + colW, y + 11);
-  doc.line(boxX + colW * 2, y, boxX + colW * 2, y + 11);
+  doc.line(boxX + colW, y, boxX + colW, y + 12);
+  doc.line(boxX + colW * 2, y, boxX + colW * 2, y + 12);
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(6);
+  doc.setFontSize(6.2);
   doc.setTextColor(...muted);
-  doc.text("QUANTITY", boxX + colW * 0.5, y + 3.8, { align: "center" });
-  doc.text("WEIGHT (EST.)", boxX + colW * 1.5, y + 3.8, { align: "center" });
-  doc.text("HSN CODE", boxX + colW * 2.5, y + 3.8, { align: "center" });
+  doc.text("QUANTITY", boxX + colW * 0.5, y + 4.1, { align: "center" });
+  doc.text("WEIGHT (EST.)", boxX + colW * 1.5, y + 4.1, { align: "center" });
+  doc.text("HSN CODE", boxX + colW * 2.5, y + 4.1, { align: "center" });
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.2);
+  doc.setFontSize(10);
   doc.setTextColor(...black);
-  doc.text(`${pricing.qty} ${pricing.qty === 1 ? "Kit" : "Kits"}`, boxX + colW * 0.5, y + 8.8, {
+  doc.text(`${pricing.qty} ${pricing.qty === 1 ? "Kit" : "Kits"}`, boxX + colW * 0.5, y + 9.4, {
     align: "center",
   });
-  doc.text(`${approxWeightKg} kg`, boxX + colW * 1.5, y + 8.8, { align: "center" });
-  doc.text(PRODUCT.hsn, boxX + colW * 2.5, y + 8.8, { align: "center" });
+  doc.text(`${approxWeightKg} kg`, boxX + colW * 1.5, y + 9.4, { align: "center" });
+  doc.text(PRODUCT.hsn, boxX + colW * 2.5, y + 9.4, { align: "center" });
 
-  y = 87;
+  y = 98;
   doc.line(boxX, y, boxX + boxW, y);
 
-  // === 5. ITEM DESCRIPTION (NO AMOUNT / NO TOTAL) (y: 87 -> 104, height: 17mm) ===
+  // === 5. ITEM DESCRIPTION (NO SUBTITLE, NO AMOUNT / NO TOTAL) (y: 98 -> 112, height: 14mm) ===
   doc.setFillColor(...lightFill);
   doc.rect(boxX + 0.3, y + 0.2, boxW - 0.6, 5.4, "F");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7);
+  doc.setFontSize(7.2);
   doc.setTextColor(...black);
-  doc.text("ITEM DESCRIPTION", boxX + 3.5, y + 4);
-  doc.text("QTY", boxX + boxW - 3.5, y + 4, { align: "right" });
+  doc.text("ITEM DESCRIPTION", boxX + 3.2, y + 4);
+  doc.text("QTY", boxX + boxW - 3.2, y + 4, { align: "right" });
 
   y += 5.6;
   doc.line(boxX, y, boxX + boxW, y);
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.5);
-  doc.setTextColor(...black);
-  doc.text("GENMED First-Aid Kit (10-in-1)", boxX + 3.5, y + 5);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.5);
-  doc.setTextColor(...muted);
-  doc.text("Pain Relief Gel, Povidone-Iodine, Antiseptic & 7 Essentials", boxX + 3.5, y + 9);
-
-  doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   doc.setTextColor(...black);
-  doc.text(`${pricing.qty} ${pricing.qty === 1 ? "Kit" : "Kits"}`, boxX + boxW - 3.5, y + 7, {
+  doc.text("GENMED First-Aid Kit (10-in-1)", boxX + 3.2, y + 5.6);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.setTextColor(...black);
+  doc.text(`${pricing.qty} ${pricing.qty === 1 ? "Kit" : "Kits"}`, boxX + boxW - 3.2, y + 5.6, {
     align: "right",
   });
 
-  // === 6. RETURN ADDRESS (y: 104 -> 134, height: 30mm) ===
-  y = 104;
+  // === 6. RETURN ADDRESS — COMPACT, NO EXTRA SPACE (y: 112 -> 138, height: 26mm) ===
+  y = 112;
   doc.setLineWidth(0.45);
   doc.line(boxX, y, boxX + boxW, y);
 
   doc.setFillColor(...lightFill);
   doc.rect(boxX + 0.3, y + 0.2, boxW - 0.6, 5.2, "F");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(6.8);
+  doc.setFontSize(7);
   doc.setTextColor(...black);
-  doc.text("IF UNDELIVERED, PLEASE RETURN TO:", boxX + 3.5, y + 3.8);
+  doc.text("IF UNDELIVERED, PLEASE RETURN TO:", boxX + 3.2, y + 3.9);
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.8);
+  doc.setFontSize(9.5);
   doc.setTextColor(...black);
-  doc.text("Genmed Shoppes Pvt. Ltd.", boxX + 3.5, y + 9.5);
+  doc.text("Genmed Shoppes Pvt. Ltd.", boxX + 3.2, y + 9.8);
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.1);
+  doc.setFontSize(7.8);
   doc.setTextColor(...dark);
-  const retLines = doc.splitTextToSize(RETURN_ADDRESS_TEXT, boxW - 7);
-  doc.text(retLines.slice(0, 3), boxX + 3.5, y + 13.4);
+  const returnWithPhone = `${RETURN_ADDRESS_BASE} Ph: ${PRODUCT.supportPhone}`;
+  const retLines = doc.splitTextToSize(returnWithPhone, boxW - 6.4).slice(0, 2);
+  doc.text(retLines, boxX + 3.2, y + 14.2, { lineHeightFactor: 1.25 });
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(6.6);
+  doc.setFontSize(7.4);
   doc.setTextColor(...black);
-  doc.text(`Ph: ${PRODUCT.supportPhone}  |  ${PRODUCT.supportEmail}`, boxX + 3.5, y + 25.2);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.4);
-  doc.setTextColor(...muted);
-  doc.text(`Web: ${PRODUCT.website}`, boxX + 3.5, y + 28.4);
+  doc.text(
+    `Email: ${PRODUCT.supportEmail}  |  Web: ${PRODUCT.website}`,
+    boxX + 3.2,
+    y + 23.2
+  );
 
-  // === 7. BOTTOM CAUTION STRIP (y: 134 -> 142, height: 8mm) ===
+  // === 7. BOTTOM CAUTION STRIP (y: 138 -> 146, height: 8mm) ===
   doc.setFillColor(0, 0, 0);
-  doc.rect(boxX, 134, boxW, 8, "F");
+  doc.rect(boxX, 138, boxW, 8, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(6.8);
+  doc.setFontSize(7.2);
   doc.text(
     "HANDLE WITH CARE  |  MEDICAL FIRST-AID KIT  |  KEEP DRY",
     boxX + boxW / 2,
-    139.2,
+    143.2,
     { align: "center" }
   );
-
-  // Outer cut instruction
-  doc.setTextColor(125, 130, 140);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(5.5);
-  doc.text("Cut along dashed line & affix flat on parcel box", pageW / 2, 145.4, {
-    align: "center",
-  });
 
   return doc;
 }
